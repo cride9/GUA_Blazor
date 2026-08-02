@@ -27,6 +27,8 @@ public class AIService
     private string _sessionId;
     private readonly string _modelName;
     private int _screenshotCounter;
+    private bool _supportsImages = Environment.GetEnvironmentVariable("GUA_SUPPORTS_IMAGES") == "true";
+    private static readonly int _maxTokens = int.TryParse(Environment.GetEnvironmentVariable("GUA_MAX_TOKENS"), out var mt) ? mt : 4096;
 
     // Context compression thresholds (token estimates)
     private const int IMAGE_STRIP_THRESHOLD = 20_000;
@@ -69,7 +71,8 @@ public class AIService
             ],
             ToolChoice = OutboundToolChoice.None,
             ParallelToolCalls = true,
-            Model = _modelName
+            Model = _modelName,
+            MaxTokens = _maxTokens
         });
 
         _sessionStore = new();
@@ -122,7 +125,8 @@ public class AIService
         {
             Messages = messages,
             ToolChoice = OutboundToolChoice.None,
-            Model = _modelName
+            Model = _modelName,
+            MaxTokens = _maxTokens
         });
 
         return _conversation.StreamResponseRich(CreateHandler(onResponse, _conversation, null), ct);
@@ -130,11 +134,14 @@ public class AIService
 
     public async Task SendMessageAgent(string message, List<string> imagesPath, Action<string> onResponse, CancellationToken ct = default)
     {
-        bool isSlimModel = _modelName.Contains("LFM") || _modelName.Contains("lfm") || _modelName.Contains("Tool") || _modelName.Contains("slim");
-        int MaxTurns = isSlimModel ? 15 : 50;
+        bool isQwen = _modelName.Contains("qwen") || _modelName.Contains("Qwen");
+        bool isSlimModel = _modelName.Contains("LFM") || _modelName.Contains("lfm") || _modelName.Contains("Tool") || _modelName.Contains("slim") || isQwen;
+        int MaxTurns = isSlimModel ? 20 : 50;
 
         var parts = ResolveImages(imagesPath);
-        parts[0] = new ChatMessagePart(message);
+        // /nothink suppresses Qwen3-family reasoning tokens (must be first in user message, no name field)
+        string userText = isQwen ? "/nothink\n" + message : message;
+        parts[0] = new ChatMessagePart(userText);
 
         var messages = new List<LlmTornado.Chat.ChatMessage>
         {
@@ -147,14 +154,15 @@ public class AIService
         _conversation = _api.Chat.CreateConversation(new ChatRequest
         {
             Tools = (isSlimModel
-                ? _tools.Where(t => t.Key is "browser_use" or "vision_detect" or "stop_loop" or "create_file" or "read_file" or "extract_audio" or "web_search" or "scrape_url")
+                ? _tools.Where(t => t.Key is "browser_use" or "vision_detect" or "stop_loop" or "create_file" or "read_file" or "edit_file" or "list_directory" or "run_command" or "read_terminal_output" or "extract_audio" or "web_search" or "scrape_url" or "ask_user")
                          .Select(t => new Tool(t.Value.GetToolFunction())).ToList()
                 : _tools.Values.Select(t => new Tool(t.GetToolFunction())).ToList()),
             Messages = messages,
             InvokeClrToolsAutomatically = false,
-            ToolChoice = OutboundToolChoice.Auto,
-            ParallelToolCalls = true,
-            Model = _modelName
+            ToolChoice = OutboundToolChoice.Required,
+            ParallelToolCalls = false,
+            Model = _modelName,
+            MaxTokens = _maxTokens
         });
 
         var stopSignal = new StopSignal();
@@ -178,11 +186,14 @@ public class AIService
                 else if (!string.IsNullOrEmpty(planContext))
                     nudge = $"[Turn {turn + 1}/{MaxTurns}]\n{planContext}\nWork on the next unchecked step. Call stop_loop when done.";
                 else if (turn == 1)
-                    nudge = $"[Turn {turn + 1}/{MaxTurns}] Reminder: create planning/task_plan.md first if this is a multi-step task. Call stop_loop when done.";
+                    nudge = $"[Turn {turn + 1}/{MaxTurns}] Continue your task. Call stop_loop when done.";
                 else
                     nudge = $"[Turn {turn + 1}/{MaxTurns}] Continue your task. Call stop_loop when done.";
 
-                _conversation.AppendUserInputWithName("agent_helper", nudge);
+                if (isQwen)
+                    _conversation.AppendUserInput("/nothink\n" + nudge);
+                else
+                    _conversation.AppendUserInputWithName("agent_helper", nudge);
             }
 
             var msgCountBefore = _conversation.Messages.Count;
@@ -236,7 +247,7 @@ public class AIService
             {
                 foreach (var result in results.ToolResults)
                 {
-                    if (result?.Result?.Name == "stop_loop" && result?.Result?.Content == "stopping_loop")
+                    if (result?.Result?.Name == "stop_loop")
                     {
                         if (stopSignal != null) stopSignal.Stop = true;
                     }
@@ -279,13 +290,24 @@ public class AIService
                         call.Result = new FunctionResult(call, sw.ToString(), null);
                         if (buo.BrowserState?.ScreenshotBase64 is { Length: > 0 } b64)
                         {
-                            conversation.AppendMessage(new LlmTornado.Chat.ChatMessage(ChatMessageRoles.User, [
-                                new ChatMessagePart(b64, ImageDetail.Auto),
-                                new ChatMessagePart($"[Browser state screenshot attached. You can use this to inform your next actions.]"),
-                            ])
+                            if (_supportsImages)
                             {
-                                Name = "agent_helper"
-                            });
+                                conversation.AppendMessage(new LlmTornado.Chat.ChatMessage(ChatMessageRoles.User, [
+                                    new ChatMessagePart(b64, ImageDetail.Auto),
+                                    new ChatMessagePart($"[Browser state screenshot attached. You can use this to inform your next actions.]"),
+                                ])
+                                {
+                                    Name = "agent_helper"
+                                });
+                            }
+                            else
+                            {
+                                conversation.AppendMessage(new LlmTornado.Chat.ChatMessage(ChatMessageRoles.User,
+                                    "[Browser screenshot taken but model is text-only. Use vision_detect tool to analyze page visually, or extract_content for text.]")
+                                {
+                                    Name = "agent_helper"
+                                });
+                            }
 
                             // Save screenshot to disk cache and notify UI
                             var ssDir = Path.Combine("/tmp/gua_screenshots", _sessionId);
@@ -306,6 +328,12 @@ public class AIService
                     }
                 } catch (Exception e)
                 {
+                    // Auto-detect: if server returns "image input is not supported", disable images
+                    if (e.Message.Contains("image input is not supported") || e.Message.Contains("mmproj"))
+                    {
+                        _supportsImages = false;
+                        Console.WriteLine("[agent] Model does not support images (no mmproj). Disabling screenshot injection.");
+                    }
                     call.Result = new FunctionResult(call, e.Message, false);
                 }
             }
@@ -524,9 +552,10 @@ public class AIService
                     : null,
                 Messages = newMessages,
                 InvokeClrToolsAutomatically = false,
-                ToolChoice = OutboundToolChoice.Auto,
-                ParallelToolCalls = true,
-                Model = _modelName
+                ToolChoice = OutboundToolChoice.Required,
+                ParallelToolCalls = false,
+                Model = _modelName,
+                MaxTokens = _maxTokens
             });
         }
         return stripped;
@@ -636,9 +665,10 @@ public class AIService
             Tools = _tools.Values.Select(t => new Tool(t.GetToolFunction())).ToList(),
             Messages = newMessages,
             InvokeClrToolsAutomatically = false,
-            ToolChoice = OutboundToolChoice.Auto,
-            ParallelToolCalls = true,
-            Model = _modelName
+            ToolChoice = OutboundToolChoice.Required,
+            ParallelToolCalls = false,
+            Model = _modelName,
+            MaxTokens = _maxTokens
         });
     }
 
