@@ -42,6 +42,39 @@ internal static class Prompts
         "caption" is one teasing sentence for the post. Hashtags without #. Safe for everyone: no gore, sex, hate, drugs, self-harm, real people, brands or known characters.
         """;
 
+    /// <summary>Added to the premises when the series goes on.</summary>
+    public const string NextIdeas = """
+
+
+        This is the next episode of a running series. You get the story so far. Each premise has to:
+        - grow out of an open question or out of what somebody did in an earlier episode. Cause and effect, not a fresh start;
+        - move that question forward for real: answer it, or make it worse. Never stall;
+        - keep the town's rules. "rule" is either a new side of a known rule or a new rule with a reason for appearing now;
+        - end on a new question that people come back for.
+        """;
+
+    /// <summary>Added to the script and the edit when the series goes on.</summary>
+    public const string NextScript = """
+
+
+        This is the next episode of a running series, and it goes on from the story so far:
+        - Someone who never saw the series must still understand it. Say what they need in one line within the first five, as part of the story and not as "last time".
+        - Never contradict what is true by now. People remember what happened to them.
+        - Known people keep their id and character. Put everyone who appears into the cast, known or new. Do not reuse a known id for someone else.
+        - "And this is me." is only for the first episode. Answer or sharpen at least one open question.
+        - The last line opens a new question. That replaces the closing twist only if it is stronger.
+        """;
+
+    public const string Chapter = """
+        You keep the memory of a running video series. You get the story so far and the new episode. Write down what the writer of the next episode must know.
+
+        - summary: what happened in the new episode, in two or three plain sentences. Include how it ended.
+        - facts: the complete list of what is true now. Take over the old facts, correct those the episode changed, drop what no longer matters, add what is new. Rules of the town, who people are to each other, what they know, what state they are in. One short sentence each, at most 24.
+        - openQuestions: the complete list of what viewers still want to know, the most burning one first. Remove what was answered. At most 6.
+
+        "me" is the hero, Milo. Only write what really was in the episodes. Never invent an answer to an open question.
+        """;
+
     public const string Edit = """
         You are the toughest editor of "In this town..." videos. You get a script as JSON and return the improved script in the same form.
         Check and fix: Is the rule clear and shocking in the first two lines? Does every line earn its two seconds? Is each strike of the rule bigger than the last?

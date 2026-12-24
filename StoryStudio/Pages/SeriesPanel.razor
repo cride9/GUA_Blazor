@@ -1,0 +1,64 @@
+@implements IDisposable
+@inject StoryStore Store
+@inject SeriesMemory Memory
+
+<details class="series">
+    <summary>What the series remembers · next is episode @series.NextNumber</summary>
+
+    <h3>So far</h3>
+    <ol>
+        @foreach (var chapter in series.Chapters)
+        {
+            <li value="@chapter.Number"><strong>@chapter.Title</strong> @chapter.Summary</li>
+        }
+    </ol>
+
+    @if (Memory.Latest is { } latest)
+    {
+        <label>Open questions, one per line
+            <textarea rows="5" value="@Join(latest.Chapter.OpenQuestions)" @onchange="e => Save(latest, c => c.OpenQuestions = Split(e))"></textarea>
+        </label>
+        <label>True by now, one per line
+            <textarea rows="10" value="@Join(latest.Chapter.Facts)" @onchange="e => Save(latest, c => c.Facts = Split(e))"></textarea>
+        </label>
+        <p>Your corrections count from the next episode on.</p>
+    }
+    else
+    {
+        <h3>Open questions</h3>
+        <ul>
+            @foreach (var question in series.Chapters[^1].OpenQuestions)
+            {
+                <li>@question</li>
+            }
+        </ul>
+    }
+</details>
+
+@code {
+    private SeriesSoFar series = SeriesSoFar.Nothing;
+
+    protected override void OnInitialized()
+    {
+        series = Memory.Load();
+        Store.Changed += Reload;
+    }
+
+    private void Save((StoryRecord Record, Chapter Chapter) latest, Action<Chapter> change)
+    {
+        change(latest.Chapter);
+        Store.SaveChapter(latest.Record, latest.Chapter);
+        series = Memory.Load();
+    }
+
+    private void Reload() => _ = InvokeAsync(() =>
+    {
+        series = Memory.Load();
+        StateHasChanged();
+    });
+
+    private static string Join(IEnumerable<string> lines) => string.Join("\n", lines);
+    private static List<string> Split(ChangeEventArgs e) => [.. ((string?)e.Value ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
+
+    public void Dispose() => Store.Changed -= Reload;
+}

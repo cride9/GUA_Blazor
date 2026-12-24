@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using StoryStudio.Models;
+using StoryStudio.Saga;
 
 namespace StoryStudio;
 
@@ -28,9 +29,9 @@ public sealed class StoryStore
     public string Folder(StoryRecord record) => Path.Combine(_root, record.Id);
     public string Video(StoryRecord record) => Path.Combine(Folder(record), "video.mp4");
 
-    public StoryRecord Add(string wish)
+    public StoryRecord Add(string wish, bool continues)
     {
-        var record = new StoryRecord { Id = $"{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid().ToString("N")[..4]}", Wish = wish.Trim() };
+        var record = new StoryRecord { Id = $"{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid().ToString("N")[..4]}", Wish = wish.Trim(), Continues = continues };
         Directory.CreateDirectory(Folder(record));
         _records[record.Id] = record;
         Save(record);
@@ -45,6 +46,9 @@ public sealed class StoryStore
 
     public Episode? Episode(StoryRecord record) => Read<Episode>(EpisodeFile(record));
     public void SaveEpisode(StoryRecord record, Episode episode) => Write(EpisodeFile(record), episode);
+    public Chapter? Chapter(StoryRecord record) => Read<Chapter>(ChapterFile(record));
+    public void SaveChapter(StoryRecord record, Chapter chapter) => Write(ChapterFile(record), chapter);
+    private string ChapterFile(StoryRecord record) => Path.Combine(Folder(record), "chapter.json");
     private string EpisodeFile(StoryRecord record) => Path.Combine(Folder(record), "episode.json");
 
     private void Write<T>(string file, T value)

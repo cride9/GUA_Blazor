@@ -3,8 +3,10 @@ header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 20px; }
 h1 { font-size: 24px; font-weight: 600; }
 .back { color: var(--text-secondary); text-decoration: none; }
 .back:hover { color: var(--text); }
-.order { display: flex; gap: 8px; max-width: 720px; margin-bottom: 28px; }
-.order input { flex: 1; min-width: 0; padding: 12px 14px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-hover); border-radius: var(--radius-sm); }
+.order { display: flex; flex-wrap: wrap; gap: 8px; max-width: 720px; margin-bottom: 28px; }
+.order label { flex-basis: 100%; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-secondary); }
+.order label input { accent-color: var(--accent); }
+.order > input { flex: 1; min-width: 0; padding: 12px 14px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-hover); border-radius: var(--radius-sm); }
 .order button { padding: 12px 18px; font: inherit; font-weight: 600; color: #14110a; background: var(--accent); border: 0; border-radius: var(--radius-sm); cursor: pointer; }
 .empty { color: var(--text-secondary); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }

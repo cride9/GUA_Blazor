@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "title": "Every Lie Makes Your Neck Longer",
+  "summary": "Milo, who had never lied, lied about his homework and his neck started to grow. After bigger and bigger lies his head came out of the chimney and rose above the clouds, where silent strangers with endless necks said they were all fine too. The truth shrank him back into his mom's arms. Then she said Dad was on a business trip, and her head went through the ceiling.",
+  "facts": [
+    "In this town every lie makes your neck grow, and telling the truth out loud shrinks it again.",
+    "Milo (me) told the truth and has his short neck back.",
+    "Milo's mom lied about Dad's business trip. Her neck went through the living room ceiling.",
+    "Above the clouds live people whose necks never stopped growing. They stare and say they are fine.",
+    "The mayor's neck is so long that he hasn't seen his own feet in years.",
+    "Milo has no dog. The teacher and the kids Kira and Dex saw him lie."
+  ],
+  "openQuestions": [
+    "Where is Dad really?",
+    "Why did Mom lie about it?",
+    "Who are the strangers above the clouds, and is one of them somebody Milo knows?",
+    "What did the mayor lie about?"
+  ],
+  "bodies": [ "mom: neck 2.5", "mayor: neck 2.6" ]
+}

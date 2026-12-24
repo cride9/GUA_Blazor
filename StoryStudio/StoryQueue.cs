@@ -16,7 +16,8 @@ public sealed class StoryQueue(StoryStore store, StoryPipeline pipeline, Instagr
     public double Progress { get; private set; }
     public event Action? ProgressChanged;
 
-    public void Order(string wish) => Enqueue(store.Add(wish));
+    /// <param name="continues">Go on with the series. Otherwise the story stands alone.</param>
+    public void Order(string wish, bool continues) => Enqueue(store.Add(wish, continues));
 
     public void Retry(StoryRecord record) => Enqueue(record);
 
@@ -71,7 +72,7 @@ public sealed class StoryQueue(StoryStore store, StoryPipeline pipeline, Instagr
         {
             var today = store.All.Count(r => r.Created.LocalDateTime.Date == DateTime.Today);
             var due = Math.Ceiling(options.Value.VideosPerDay * DateTime.Now.TimeOfDay.TotalDays); // spread over the day
-            if (today < due && !store.All.Any(r => r.IsWorking)) Order("");
+            if (today < due && !store.All.Any(r => r.IsWorking)) Order("", continues: true);
         } while (await timer.WaitForNextTickAsync(ct));
     }
 

@@ -1,0 +1,10 @@
+.series { max-width: 720px; margin-bottom: 28px; padding: 12px 14px; font-size: 14px; line-height: 1.5; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+summary { cursor: pointer; }
+h3 { margin: 14px 0 4px; font-size: 14px; }
+ol, ul { padding-left: 24px; color: var(--text-secondary); }
+li { margin-bottom: 6px; }
+strong { color: var(--text); }
+label { display: block; margin-top: 14px; }
+textarea { width: 100%; margin-top: 4px; padding: 8px 10px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border-hover); border-radius: var(--radius-sm); resize: vertical; }
+p { margin-top: 8px; color: var(--text-secondary); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

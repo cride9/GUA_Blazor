@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using StoryStudio.Audio;
 using StoryStudio.Publishing;
 using StoryStudio.Rendering;
+using StoryStudio.Saga;
 using StoryStudio.Writing;
 
 namespace StoryStudio;
@@ -21,7 +22,7 @@ public static class StudioExtensions
         services.AddSingleton(p => ActivatorUtilities.CreateInstance<VoiceClient>(p, Client(p, TimeSpan.FromMinutes(30))));
         services.AddSingleton(p => ActivatorUtilities.CreateInstance<InstagramPublisher>(p, Client(p, TimeSpan.FromMinutes(10))));
         services.AddSingleton<Ffmpeg>().AddSingleton<StudioAssets>().AddSingleton<SoundMixer>().AddSingleton<VideoRenderer>();
-        services.AddSingleton<StoryWriter>().AddSingleton<StoryStore>().AddSingleton<StoryPipeline>().AddSingleton<StoryQueue>();
+        services.AddSingleton<StoryWriter>().AddSingleton<SeriesMemory>().AddSingleton<Chronicler>().AddSingleton<StoryStore>().AddSingleton<StoryPipeline>().AddSingleton<StoryQueue>();
         services.AddHostedService(p => p.GetRequiredService<StoryQueue>());
         return services;
     }

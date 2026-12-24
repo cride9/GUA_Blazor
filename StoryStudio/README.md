@@ -16,6 +16,14 @@ wish (or nothing) → premise → script → edit → camera plan → voices →
 
 The voice server frees its video memory after each story. If the language model and the voices do not fit on the card together, start `llama-server` with fewer layers on the card.
 
+## The series
+
+Episodes follow each other. After each one the model writes down what happened, what is true by now and which questions are open (`stories/<id>/chapter.json`), and the next episode is written from that. Known people keep their looks and voice. `Examples/long-necks.json` is episode 1.
+
+- The page shows this memory, and you can correct the facts and open questions there.
+- A rejected episode never happened: the next one goes on from the one before.
+- Untick "Go on with the series" for a story that stands alone.
+
 ## Settings
 
 Section `StoryStudio` in `appsettings.json`.
@@ -37,6 +45,7 @@ TikTok's rules do not allow a tool that posts to your own account, so the page c
 | | |
 | :--- | :--- |
 | How stories are told | `Writing/Prompts.cs` |
+| What the series remembers | `Saga/` |
 | What can be drawn | `Models/Vocabulary.cs`, `wwwroot/studio/people.js`, `sets.js` |
 | Camera moves, captions | `wwwroot/studio/studio.js` |
 | Voices | `voice/server.py` |

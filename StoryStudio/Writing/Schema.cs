@@ -16,6 +16,8 @@ internal static class Schema
             ("shirt", OneOf(Clothes)), ("pants", OneOf(Clothes)), ("accessory", OneOf(Accessories))))), 1, 8)),
         ("lines", Array(Object(("speaker", Text()), ("text", Text()), ("emotion", Text())), 24, 40)));
 
+    public static JsonObject Chapter => Object(("summary", Text()), ("facts", Array(Text(), 1, 24)), ("openQuestions", Array(Text(), 1, 6)));
+
     /// <summary>Exactly one shot for every line, so that no line can get lost.</summary>
     public static JsonObject Shots(int lines, IReadOnlyCollection<string> cast) => Object(("shots", Array(Object(
         ("set", OneOf(Sets)), ("time", OneOf(Times)), ("camera", OneOf(Cameras)), ("move", OneOf(Moves)), ("focus", OneOf(cast)),

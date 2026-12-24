@@ -6,6 +6,7 @@ All notable changes to the **GUA (General Usage Agent)** project are documented 
 
 ### ✨ Added
 * **Story Studio** (`/stories`): writes, voices, films and cuts vertical story videos locally, with approval and Instagram posting.
+* The stories form a series: each episode is written from a saved memory of the ones before it, with the same people and voices.
 * Chats are saved and come back after a refresh or restart. They can be deleted, with their files.
 * A stop button, and a readable message when the model server cannot be reached.
 

@@ -16,8 +16,11 @@
 
     <form class="order" @onsubmit="Order">
         <input @bind="wish" @bind:event="oninput" placeholder="What should it be about? Leave empty for a surprise." aria-label="Story idea" />
-        <button type="submit">Make a video</button>
+        <button type="submit">@(continues ? "Make the next episode" : "Make a video")</button>
+        <label><input type="checkbox" @bind="continues" /> Go on with the series</label>
     </form>
+
+    <SeriesPanel />
 
     @if (Store.All.Count == 0)
     {
@@ -37,6 +40,7 @@
 
 @code {
     private string wish = "";
+    private bool continues = true;
 
     protected override void OnInitialized()
     {
@@ -46,7 +50,7 @@
 
     private void Order()
     {
-        Queue.Order(wish);
+        Queue.Order(wish, continues);
         wish = "";
     }
 

@@ -8,6 +8,12 @@ public sealed class StoryRecord
     public string Id { get; init; } = "";
     public DateTimeOffset Created { get; init; } = DateTimeOffset.Now;
     public string Wish { get; init; } = "";
+
+    /// <summary>Part of the series, or a story that stands alone.</summary>
+    public bool Continues { get; init; }
+
+    /// <summary>Episode number in the series.</summary>
+    public int? Number { get; set; }
     public string Title { get; set; } = "";
     public string Caption { get; set; } = "";
     public double Seconds { get; set; }

@@ -15,7 +15,7 @@
         }
     </div>
 
-    <h2>@(Story.Title != "" ? Story.Title : Story.Wish != "" ? Story.Wish : "Surprise story")</h2>
+    <h2>@(Story.Number is { } number ? $"{number}. " : "")@(Story.Title != "" ? Story.Title : Story.Wish != "" ? Story.Wish : "Surprise story")</h2>
     <p class="meta">@Status@(Story.Seconds > 0 ? $" · {Story.Seconds:0} s" : "") · @Story.Created.LocalDateTime.ToString("d MMM HH:mm")</p>
 
     @if (Story.Error is not null)
@@ -39,7 +39,14 @@
     }
     else if (Story.State == StoryState.Failed)
     {
-        <div class="actions"><button class="primary" @onclick="OnRetry">Try again</button></div>
+        <div class="actions">
+            <button class="primary" @onclick="OnRetry">Try again</button>
+            <button class="quiet" @onclick="OnReject">Reject</button>
+        </div>
+        @if (Story.Number is not null)
+        {
+            <p class="meta">The series goes on from this episode. Try again, or reject it to leave it out.</p>
+        }
     }
 </article>
 
@@ -54,7 +61,7 @@
     [Parameter] public EventCallback OnTikTok { get; set; }
     [Parameter] public EventCallback<string> OnCaption { get; set; }
 
-    private bool HasVideo => Story.State is StoryState.Ready or StoryState.Publishing or StoryState.Published or StoryState.Rejected;
+    private bool HasVideo => Story.State is StoryState.Ready or StoryState.Publishing or StoryState.Published || Story is { State: StoryState.Rejected, Seconds: > 0 };
 
     private string Status => Story.State switch
     {

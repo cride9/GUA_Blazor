@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using StoryStudio.Models;
+using StoryStudio.Saga;
 
 namespace StoryStudio.Writing;
 
@@ -19,33 +20,34 @@ public sealed class StoryWriter(LlmClient llm, IOptions<StudioOptions> options)
     private sealed record ShotList(List<Shot> Shots);
 
     /// <param name="wish">What the person wants the story to be about. Empty: the model picks.</param>
+    /// <param name="series">What happened before. Empty for a story that stands alone.</param>
     /// <param name="earlier">Titles and captions already used, so that stories do not repeat.</param>
-    public async Task<Episode> WriteAsync(string wish, IEnumerable<string> earlier, CancellationToken ct)
+    public async Task<Episode> WriteAsync(string wish, SeriesSoFar series, IEnumerable<string> earlier, CancellationToken ct)
     {
-        var idea = await FindIdeaAsync(wish, earlier, ct);
-        var script = await llm.AskAsync<Script>(Prompts.Script, $"The premise:\n{Show(idea)}\n\n{(wish == "" ? "" : $"The person asked for: {wish}")}", Schema.Script, 0.9, ct);
-        var edited = await llm.AskAsync<Script>(Prompts.Edit, Show(script), Schema.Script, 0.7, ct);
+        var idea = await FindIdeaAsync(wish, series, earlier, ct);
+        var script = await llm.AskAsync<Script>(Prompts.Script + Next(series), $"{series.Recap}\n\nThe premise:\n{Show(idea)}\n\n{(wish == "" ? "" : $"The person asked for: {wish}")}", Schema.Script, 0.9, ct);
+        var edited = await llm.AskAsync<Script>(Prompts.Edit + Next(series), $"{series.Recap}\n\n{Show(script)}", Schema.Script, 0.7, ct);
         if (edited.Words >= MinWords || edited.Words >= script.Words) script = edited; // an edit that only shortens would miss the minute
         if (script.Words < MinWords)
             script = await llm.AskAsync<Script>(Prompts.Edit, $"This script has {script.Words} words, too few. Add another escalation in the middle so that it has about 200.\n{Show(script)}", Schema.Script, 0.8, ct);
-        return await DirectAsync(script, idea.Catchphrase, ct);
+        return await DirectAsync(script, series, idea.Catchphrase, ct);
     }
 
-    private async Task<Idea> FindIdeaAsync(string wish, IEnumerable<string> earlier, CancellationToken ct)
+    private async Task<Idea> FindIdeaAsync(string wish, SeriesSoFar series, IEnumerable<string> earlier, CancellationToken ct)
     {
         var used = string.Join("\n", earlier.Select(e => $"- {e}"));
         var request = (wish == "" ? "Surprise me." : $"The person wants: {wish}") + (used == "" ? "" : $"\n\nAlready made, do not repeat these rules or endings:\n{used}");
-        var list = await llm.AskAsync<IdeaList>(Prompts.Ideas, request, Schema.Ideas, 1.0, ct);
+        var list = await llm.AskAsync<IdeaList>(Prompts.Ideas + (series.IsEmpty ? "" : Prompts.NextIdeas), $"{series.Recap}\n\n{request}", Schema.Ideas, 1.0, ct);
         return list.Ideas.MaxBy(i => i.Score) ?? throw new InvalidOperationException("The language model had no ideas.");
     }
 
-    private async Task<Episode> DirectAsync(Script script, string catchphrase, CancellationToken ct)
+    private async Task<Episode> DirectAsync(Script script, SeriesSoFar series, string catchphrase, CancellationToken ct)
     {
-        List<CastMember> cast = [options.Value.Hero, .. script.Cast.Where(c => c.Id != Vocabulary.Hero)];
+        List<CastMember> cast = [options.Value.Hero, .. script.Cast.Where(c => c.Id != Vocabulary.Hero).Select(series.Recognize)];
         var ids = cast.Select(c => c.Id).ToHashSet();
         var lines = string.Join("\n", script.Lines.Select((l, i) => $"{i + 1}. {(ids.Contains(l.Speaker) ? l.Speaker : Vocabulary.Hero)}: {l.Text}"));
         var people = string.Join(", ", cast.Select(c => $"{c.Id} ({c.Name})"));
-        var list = await llm.AskAsync<ShotList>(Prompts.Shots, $"Cast: {people}\nCatchphrase: {catchphrase}\n\n{lines}", Schema.Shots(script.Lines.Count, ids), 0.7, ct);
+        var list = await llm.AskAsync<ShotList>(Prompts.Shots, $"Cast: {people}\nCatchphrase: {catchphrase}\n{(series.Bodies == "" ? "" : $"Bodies at the end of the last episode, set them again where the person first appears if the story says they are still like that: {series.Bodies}\n")}\n{lines}", Schema.Shots(script.Lines.Count, ids), 0.7, ct);
 
         // The words come from the script, never from the camera step.
         foreach (var (shot, line) in list.Shots.Zip(script.Lines)) (shot.Speaker, shot.Text, shot.Emotion) = (line.Speaker, line.Text, line.Emotion);
@@ -53,6 +55,8 @@ public sealed class StoryWriter(LlmClient llm, IOptions<StudioOptions> options)
         Vocabulary.Repair(episode);
         return episode;
     }
+
+    private static string Next(SeriesSoFar series) => series.IsEmpty ? "" : Prompts.NextScript;
 
     private static string Show(object value) => JsonSerializer.Serialize(value, value.GetType(), Json.Options);
 }
