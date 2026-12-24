@@ -140,7 +140,7 @@ const MOVES = {
   pull: k => ({ yaw: lerp(-0.15, 0.3, k), zoom: lerp(0.72, 1.35, ease(k)) }),
   arcleft: k => ({ yaw: lerp(1, -0.95, k), zoom: 1.05 - Math.sin(k * Math.PI) * 0.14 }),
   arcright: k => ({ yaw: lerp(-1, 0.95, k), zoom: 1.05 - Math.sin(k * Math.PI) * 0.14 }),
-  spin: (k, inside) => inside ? { yaw: lerp(-1.3, 1.3, k), zoom: 1 } : { yaw: lerp(0.35, 0.35 + Math.PI * 2, k), zoom: 1.04 },
+  spin: (k, inside) => { const far = inside ? 1.3 : 1.9; return { yaw: lerp(-far, far, k), zoom: 1.04 }; }, // wide, but never behind the head
   roll: k => ({ yaw: lerp(-0.4, 0.35, k), zoom: lerp(1.2, 0.86, k), roll: lerp(-0.3, 0.26, ease(k)) }),
   vertigo: k => ({ yaw: Math.sin(k * 3) * 0.08, zoom: 1, fov: lerp(24, 88, ease(k)) }),
   whip: (k, _, s) => ({ yaw: 1.9 * Math.exp(-s * 9) - 0.16 * k, zoom: lerp(1.18, 0.88, k), roll: 0.25 * Math.exp(-s * 8) }),
@@ -154,6 +154,12 @@ function between(o, from, x, z) {
   return along > -2.5 && along < len - 1.2 && from.y < 9 && Math.abs((o.x - from.x) * dz - (o.z - from.z) * dx) / len < 2.4;
 }
 
+/** How far a head turns to look at the camera. Past the shoulder it swings back to the front, so it never has to jump sides. */
+function headTurn(angle) {
+  const side = Math.atan2(Math.sin(angle), Math.cos(angle)), far = Math.abs(side), limit = 2;
+  return 0.85 * Math.sign(side) * (far < limit ? far : limit * (Math.PI - far) / (Math.PI - limit));
+}
+
 function aim(shot, placed, focus, scene, t, k, local) {
   const { x, y, z, view } = frameUp(shot, placed, focus, scene), inside = !scene.fog;
   const m = { roll: 0, away: 0, fov: FOV, ...(MOVES[shot.move] ?? MOVES.push)(k, inside, local, shot.end - shot.start) };
@@ -164,7 +170,7 @@ function aim(shot, placed, focus, scene, t, k, local) {
   camera.position.set(x + Math.sin(yaw) * d * Math.cos(pitch), Math.max(scene.chestHigh ? 0.35 : 0.22, y + Math.sin(pitch) * d), z + Math.cos(yaw) * d * Math.cos(pitch)); camera.lookAt(x, y, z);
   for (const o of scene.children) if (o.blocks) o.visible = !between(o.position, camera.position, x, z);
   // Heads follow the camera a little further than a neck should allow.
-  for (const a of placed) if (a.look === 'camera' && a.turn !== 'away' && (shot.move === 'spin' || a === focus)) { const p = a.person, want = Math.atan2(camera.position.x - p.root.position.x, camera.position.z - p.root.position.z) - p.root.rotation.y; p.head.rotation.y = clamp(Math.atan2(Math.sin(want), Math.cos(want)), -2.3, 2.3) * 0.85; }
+  for (const a of placed) if (a.look === 'camera' && a.turn !== 'away' && (shot.move === 'spin' || a === focus)) { const p = a.person, want = Math.atan2(camera.position.x - p.root.position.x, camera.position.z - p.root.position.z) - p.root.rotation.y; p.head.rotation.y = headTurn(want); }
   const sun = scene.sun;
   const shake = (shot.fx === 'crash' || shot.fx === 'shake') ? Math.exp(-Math.max(0, local - shot.hit) * 5) * (local > shot.hit) * 0.03 * d * 0.3 : 0;
   camera.position.x += Math.sin(t * 95) * shake; camera.position.y += Math.cos(t * 81) * shake;

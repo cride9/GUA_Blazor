@@ -54,7 +54,7 @@ internal static class Prompts
 
         The picture has to keep moving and surprise:
         - Never use the same "move" twice in a row, and change "camera" almost every shot.
-          dive = drops from high above the town into the face (shot 1, and for each new place). rise = flies up and away. spin = full circle around the speaker.
+          dive = drops from high above the town into the face (shot 1, and for each new place). rise = flies up and away. spin = the widest sweep around the speaker, from one shoulder to the other.
           arcleft / arcright = sweep around. whip = is thrown in from the side. roll = tilts. vertigo = the lens warps, for shocks. push / pull = in / out, for quiet lines.
         - close for feelings and jokes, medium for action, low to make someone huge, wide only when size or place is the point.
 
