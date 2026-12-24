@@ -1,4 +1,4 @@
-﻿using LlmTornado.Common;
+using LlmTornado.Common;
 using System.Text.Json.Serialization;
 
 namespace GUA_Blazor.Tools.Filesystem;
@@ -45,7 +45,7 @@ public class MoveFile : AITool<MoveFileArguments>
 
     public override ToolFunction GetToolFunction() => new(
         "move_file",
-        "Moves or relocates a file or directory to a new path inside the sandbox. Creates destination directories as needed.",
+        "Moves or renames a file or directory inside the sandbox. Creates destination directories as needed.",
         new
         {
             type = "object",

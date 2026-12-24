@@ -1,4 +1,4 @@
-﻿using LlmTornado.Common;
+using LlmTornado.Common;
 using System.Text;
 using System.Text.Json.Serialization;
 

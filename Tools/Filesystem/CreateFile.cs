@@ -1,6 +1,4 @@
-﻿using GUA_Blazor.Helper;
 using LlmTornado.Common;
-using System.Security;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -12,26 +10,8 @@ public class CreateFile : AITool<CreateFileArguments>
 
     protected override string Execute(CreateFileArguments args)
     {
-        string filePath;
-
-        if (Path.IsPathRooted(args.Path))
-        {
-            var fullPath = Path.GetFullPath(args.Path!);
-            if (!SessionSandbox.IsPathAllowed(fullPath, SessionId))
-                throw new SecurityException("Access denied: Path outside session sandbox!");
-            filePath = fullPath;
-        }
-        else
-        {
-            var path = args.Path!.TrimStart('/', '\\');
-            if (path.Contains(".."))
-                throw new SecurityException("Path traversal attempt detected!");
-
-            filePath = Path.GetFullPath(Path.Combine(WorkPath, path, args.Filename!));
-
-            if (!SessionSandbox.IsPathAllowed(filePath, SessionId))
-                throw new SecurityException("Access denied: Path outside session sandbox!");
-        }
+        // The model may put the file name in either argument.
+        var filePath = Sandbox.Resolve(Path.IsPathRooted(args.Path) && Path.HasExtension(args.Path) ? args.Path : Path.Combine(args.Path ?? "", args.Filename ?? ""), SessionId);
 
         if (File.Exists(filePath))
         {
@@ -43,8 +23,7 @@ public class CreateFile : AITool<CreateFileArguments>
 
         Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
         File.WriteAllText(filePath, args.Content, new UTF8Encoding(false));
-        var relativePath = Path.GetRelativePath(SessionSandbox.GetSessionPath(SessionId), filePath).Replace('\\', '/');
-        var downloadUrl = $"/sessions/{SessionId}/{relativePath}";
+        var downloadUrl = SessionFolders.Url(SessionId, filePath);
         return $"File created: {filePath}. Download link: [Download file]({downloadUrl})";
     }
 

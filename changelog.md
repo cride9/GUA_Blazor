@@ -1,6 +1,27 @@
-﻿# 📜 Changelog
+# 📜 Changelog
 
 All notable changes to the **GUA (General Usage Agent)** project are documented below.
+
+## [2.0.0] - 2026-12-24
+
+### ✨ Added
+* **Story Studio** (`/stories`): writes, voices, films and cuts vertical story videos locally, with approval and Instagram posting.
+* Chats are saved and come back after a refresh or restart. They can be deleted, with their files.
+* A stop button, and a readable message when the model server cannot be reached.
+
+### 🔧 Fixed
+* `list_directory` and `move_file` never received their arguments, and `search_in_files` failed without a path.
+* Compressing long conversations called a Python path that only exists on one Mac. The model now writes the summary itself.
+* `/api/agent` only accepts JSON, so web pages can no longer start the agent behind your back.
+* Raw HTML in answers is no longer run in the page.
+* `run_command` keeps quotes and `$` as written, and no longer types "y" into every program.
+* The work folder itself cannot be deleted, and one chat's folder check no longer matches another's.
+
+### 🧹 Changed
+* `AIService` (755 lines) and the chat page (800 lines) are split into small classes and components.
+* `rename_file` is part of `move_file`. The unused `TestWeb` tool is gone.
+
+---
 
 ## [1.4.0] - 2026-04-04
 

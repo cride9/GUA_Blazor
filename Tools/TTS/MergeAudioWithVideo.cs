@@ -1,11 +1,5 @@
-﻿using LlmTornado.Common;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
+using LlmTornado.Common;
 using System.Text.Json.Serialization;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace GUA_Blazor.Tools.TTS;
 
@@ -15,41 +9,11 @@ public class MergeAudioWithVideo : AITool<MergeAudioWithVideoArguments>
 
     protected override async Task<object?> ExecuteAsync(MergeAudioWithVideoArguments args)
     {
-        var outputPath = Sandbox.Resolve(args.OutputFilename ?? "final_video.mp4", SessionId);
-        var videoPath = Sandbox.Resolve(args.VideoPath!, SessionId);
-        var audioPath = Sandbox.Resolve(args.AudioPath!, SessionId);
-
-        var proc = Process.Start(new ProcessStartInfo
-        {
-            FileName = "ffmpeg",
-            Arguments = $"-stream_loop -1 -i \"{videoPath}\" -i \"{audioPath}\" " +
-                        $"-map 0:v -map 1:a -c:v copy -shortest \"{outputPath}\" -y",
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            RedirectStandardInput = true,
-            UseShellExecute = false
-        })!;
-
-        proc.StandardInput.Close();
-        var stderrTask = proc.StandardError.ReadToEndAsync();
-
-        using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(5));
-        try
-        {
-            await proc.WaitForExitAsync(cts.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            proc.Kill();
-            throw new Exception("FFmpeg timed out.");
-        }
-
-        var stderr = await stderrTask;
-
-        if (!File.Exists(outputPath))
-            throw new Exception($"FFmpeg failed. Error log: {stderr}");
-
-        return $"Final video saved: {outputPath}";
+        var output = Sandbox.Resolve(args.OutputFilename ?? "final_video.mp4", SessionId);
+        await FfmpegRunner.RunAsync(TimeSpan.FromMinutes(5),
+            "-stream_loop", "-1", "-i", Sandbox.Resolve(args.VideoPath, SessionId), "-i", Sandbox.Resolve(args.AudioPath, SessionId),
+            "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-shortest", output);
+        return $"Final video saved: {output}";
     }
 
     public override ToolFunction GetToolFunction() => new ToolFunction(

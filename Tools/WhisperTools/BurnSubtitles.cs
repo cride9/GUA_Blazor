@@ -1,5 +1,4 @@
-﻿using LlmTornado.Common;
-using System.Diagnostics;
+using LlmTornado.Common;
 using System.Text.Json.Serialization;
 
 namespace GUA_Blazor.Tools.WhisperTools;
@@ -27,55 +26,13 @@ public class BurnSubtitles : AITool<BurnSubtitlesArguments>
             _ => 2
         };
 
-        var videoPath = Sandbox.Resolve(args.VideoPath!, SessionId);
-        var srtPath = Sandbox.Resolve(args.SrtPath!, SessionId);
-
-        var outputPath = Path.Combine(
-            Path.GetDirectoryName(videoPath)!,
-            Path.GetFileNameWithoutExtension(videoPath) + "_captioned.mp4");
-
-        var escapedSrt = srtPath.Replace("\\", "/").Replace(":", "\\:");
-
-        var filter = $"subtitles='{escapedSrt}':force_style='" +
-                     $"FontName={args.Font ?? "Arial"}," +
-                     $"FontSize={args.FontSize ?? 24}," +
-                     $"PrimaryColour={color}," +
-                     $"Bold={(args.Bold == true ? 1 : 0)}," +
-                     $"Alignment={alignment}'";
-
-        var proc = Process.Start(new ProcessStartInfo
-        {
-            FileName = "ffmpeg",
-            Arguments = $"-i \"{videoPath}\" -vf \"{filter}\" -c:v libx264 -preset ultrafast -c:a copy \"{outputPath}\" -y",
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            RedirectStandardInput = true,
-            UseShellExecute = false
-        })!;
-
-        proc.StandardInput.Close();
-
-        var stderrTask = proc.StandardError.ReadToEndAsync();
-        var stdoutTask = proc.StandardOutput.ReadToEndAsync();
-
-        using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(10));
-        try
-        {
-            await proc.WaitForExitAsync(cts.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            proc.Kill();
-            throw new Exception("FFmpeg timed out after 10 minutes.");
-        }
-
-        var stderr = await stderrTask;
-        await stdoutTask;
-
-        if (!File.Exists(outputPath))
-            throw new Exception($"FFmpeg failed. stderr: {stderr}");
-
-        return $"Video with subtitles saved: {outputPath}";
+        var video = Sandbox.Resolve(args.VideoPath, SessionId);
+        var output = Path.Combine(Path.GetDirectoryName(video)!, Path.GetFileNameWithoutExtension(video) + "_captioned.mp4");
+        var subtitles = Sandbox.Resolve(args.SrtPath, SessionId).Replace('\\', '/').Replace(":", "\\:");
+        var style = $"FontName={args.Font ?? "Arial"},FontSize={args.FontSize ?? 24},PrimaryColour={color},Bold={(args.Bold == true ? 1 : 0)},Alignment={alignment}";
+        await FfmpegRunner.RunAsync(TimeSpan.FromMinutes(10),
+            "-i", video, "-vf", $"subtitles='{subtitles}':force_style='{style}'", "-c:v", "libx264", "-preset", "veryfast", "-c:a", "copy", output);
+        return $"Video with subtitles saved: {output}";
     }
 
     public override ToolFunction GetToolFunction() => new ToolFunction(

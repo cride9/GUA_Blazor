@@ -1,0 +1,71 @@
+<article class="card @(Story.State == StoryState.Rejected ? "rejected" : "")">
+    <div class="screen">
+        @if (HasVideo)
+        {
+            <video src="/story-videos/@Story.Id" controls playsinline preload="metadata"></video>
+        }
+        else if (Story.State == StoryState.Failed)
+        {
+            <p>Stopped</p>
+        }
+        else
+        {
+            <p>@Status</p>
+            <progress value="@(Story.State == StoryState.Rendering ? Progress : null)"></progress>
+        }
+    </div>
+
+    <h2>@(Story.Title != "" ? Story.Title : Story.Wish != "" ? Story.Wish : "Surprise story")</h2>
+    <p class="meta">@Status@(Story.Seconds > 0 ? $" · {Story.Seconds:0} s" : "") · @Story.Created.LocalDateTime.ToString("d MMM HH:mm")</p>
+
+    @if (Story.Error is not null)
+    {
+        <p class="error">@Story.Error</p>
+    }
+
+    @if (Story.State == StoryState.Ready)
+    {
+        <textarea aria-label="Caption" rows="4" value="@Story.Caption" @onchange="e => OnCaption.InvokeAsync((string?)e.Value ?? string.Empty)"></textarea>
+        <div class="actions">
+            @if (CanPublish)
+            {
+                <button class="primary" @onclick="OnPublish">Post to Instagram</button>
+            }
+            <a class="button" href="/story-videos/@Story.Id?download=true" download>Download</a>
+            <button @onclick="OnTikTok">Copy caption, open TikTok</button>
+            <button @onclick="OnPosted">Mark as posted</button>
+            <button class="quiet" @onclick="OnReject">Reject</button>
+        </div>
+    }
+    else if (Story.State == StoryState.Failed)
+    {
+        <div class="actions"><button class="primary" @onclick="OnRetry">Try again</button></div>
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired] public StoryRecord Story { get; set; } = default!;
+    [Parameter] public double Progress { get; set; }
+    [Parameter] public bool CanPublish { get; set; }
+    [Parameter] public EventCallback OnPublish { get; set; }
+    [Parameter] public EventCallback OnRetry { get; set; }
+    [Parameter] public EventCallback OnReject { get; set; }
+    [Parameter] public EventCallback OnPosted { get; set; }
+    [Parameter] public EventCallback OnTikTok { get; set; }
+    [Parameter] public EventCallback<string> OnCaption { get; set; }
+
+    private bool HasVideo => Story.State is StoryState.Ready or StoryState.Publishing or StoryState.Published or StoryState.Rejected;
+
+    private string Status => Story.State switch
+    {
+        StoryState.Waiting => "In line",
+        StoryState.Writing => "Writing the story",
+        StoryState.Recording => "Recording voices",
+        StoryState.Rendering => $"Rendering {Progress:P0}",
+        StoryState.Ready => "Ready for you",
+        StoryState.Publishing => "Posting to Instagram",
+        StoryState.Published => "Posted",
+        StoryState.Rejected => "Rejected",
+        _ => "Failed",
+    };
+}

@@ -1,4 +1,4 @@
-﻿using LlmTornado.Common;
+using LlmTornado.Common;
 using System.Text.Json.Serialization;
 
 namespace GUA_Blazor.Tools.Filesystem;
@@ -10,6 +10,9 @@ public class DeleteFile : AITool<DeleteFileArguments>
     protected override string Execute(DeleteFileArguments args)
     {
         string fullPath = Sandbox.Resolve(args.Path!, SessionId);
+
+        if (SessionFolders.IsInside(WorkPath, fullPath))
+            return "The work folder itself cannot be deleted. Delete the files in it one by one.";
 
         if (File.Exists(fullPath))
         {

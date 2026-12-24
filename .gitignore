@@ -264,3 +264,10 @@ __pycache__/
 
 # Local model server venv
 .venv-mlx/
+
+# Story Studio
+/stories/
+/StoryStudio/voice/venv/
+/StoryStudio/voice/voices/
+/StoryStudio/voice/kokoro/
+__pycache__/

@@ -111,12 +111,10 @@ The text-to-speech service requires the Kokoro Python implementation.
 ## ⚠️ Limitations & Known Issues
 
 ### Current Limitations
-- **No Persistence**: There is no database or LocalStorage implementation. Refreshing the browser will wipe the current chat history and session state.
 - **No Multi-user**: The application is designed for local, single-user use. Session sandboxing is internal but not authenticated.
-- **UI Desyncs**: The UI may occasionally flicker or desync during high-speed agent streaming or complex parallel tool calls.
 
 ### Known Technical Issues
-- **Zombie Terminal Processes**: If the application crashes or is force-closed during a command execution, the underlying `cmd.exe` or `bash` process may remain running in the background and must be closed manually via Task Manager.
+- **Zombie Terminal Processes**: If the application crashes or is force-closed while a command runs, the `cmd.exe` or `bash` process may keep running and must be closed by hand.
 - **Playwright Cleanup**: The Chromium window opened by Playwright often stays open after the main program ends. These windows must be closed manually.
 
 ---
@@ -137,18 +135,22 @@ The text-to-speech service requires the Kokoro Python implementation.
 
 ```text
 GUA_Blazor/
-├── Components/       # UI Layer (Pages, Layouts, Modals)
-├── Helper/           # SessionSandbox (Path security logic)
-├── Models/           # Data objects and System Instructions
-├── Service/          # AIService (Orchestrator) and Media Wrappers
-├── Tools/            # AI Tool Definitions
-│   ├── Filesystem/   # File IO
-│   ├── Terminal/     # Shell Execution
-│   ├── Web/          # Playwright & Scrapers
-│   └── TTS/          # Audio/Video processing
-├── wwwroot/          # Styles and Client-side JS
-└── run_all_servers.bat # Batch script for local dependencies
+├── Agent/            # The model loop: settings, tools, attachments, context compression, /api/agent
+├── Chat/             # Chats, saved in sessions/<id>/chat.json
+├── Components/       # Pages and the parts of the chat page
+├── Models/           # System instructions
+├── Service/          # Kokoro, Whisper and GitHub clients
+├── Tools/            # The tools the agent can call
+├── StoryStudio/      # The video maker, a library of its own (see its README)
+└── wwwroot/          # Styles and client-side JS
 ```
+
+---
+
+## 🎬 Story Studio
+
+`/stories` makes "In this town..." videos from start to finish on this computer: story, voices, 3D scenes, captions, sound, mp4.
+You approve each video before it goes anywhere. Setup and settings: [StoryStudio/README.md](StoryStudio/README.md).
 
 ---
 

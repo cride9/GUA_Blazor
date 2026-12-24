@@ -1,0 +1,31 @@
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <span class="logo-mark"><img class="logo-img" src="/imgs/logo.png" alt="" /></span>
+        <span class="logo-text">GUA</span>
+    </div>
+
+    <button class="new-chat-btn" @onclick="OnNew"><span class="btn-icon">+</span> New chat</button>
+    <a class="new-chat-btn" href="/stories"><span class="btn-icon">▶</span> Stories</a>
+
+    <div class="history-label">Recent</div>
+    <ul class="history-list">
+        @foreach (var chat in Chats)
+        {
+            <li class="history-item @(chat.Id == ActiveId ? "active" : "")" @key="chat.Id">
+                <button class="history-open" @onclick="() => OnOpen.InvokeAsync(chat)">
+                    <span class="history-icon">💬</span>
+                    <span class="history-title">@chat.Title</span>
+                </button>
+                <button class="history-delete" title="Delete chat" aria-label="Delete chat" @onclick="() => OnDelete.InvokeAsync(chat)">✕</button>
+            </li>
+        }
+    </ul>
+</aside>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ChatSession> Chats { get; set; } = [];
+    [Parameter] public string ActiveId { get; set; } = "";
+    [Parameter] public EventCallback OnNew { get; set; }
+    [Parameter] public EventCallback<ChatSession> OnOpen { get; set; }
+    [Parameter] public EventCallback<ChatSession> OnDelete { get; set; }
+}

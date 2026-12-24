@@ -1,12 +1,5 @@
-﻿using LlmTornado.Common;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using System.Linq;
+using LlmTornado.Common;
 using System.Text.Json.Serialization;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace GUA_Blazor.Tools.TTS;
 
@@ -16,42 +9,17 @@ public class MergeAudio : AITool<MergeAudioArguments>
 
     protected override async Task<object?> ExecuteAsync(MergeAudioArguments args)
     {
-        var outputPath = Sandbox.Resolve(args.OutputFilename ?? "merged_audio.wav", SessionId);
-        var listPath = Sandbox.Resolve("concat_list.txt", SessionId);
-
-        var lines = args.AudioFiles!.Select(f => $"file '{Sandbox.Resolve(f, SessionId).Replace("\\", "/").Replace("'", "\\'")}'");
-        await File.WriteAllTextAsync(listPath, string.Join("\n", lines));
-
-        var proc = Process.Start(new ProcessStartInfo
-        {
-            FileName = "ffmpeg",
-            Arguments = $"-f concat -safe 0 -i \"{listPath}\" -c copy \"{outputPath}\" -y",
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            RedirectStandardInput = true,
-            UseShellExecute = false
-        })!;
-
-        proc.StandardInput.Close();
-        var stderrTask = proc.StandardError.ReadToEndAsync();
-
-        using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        if (args.AudioFiles is not { Count: > 0 }) throw new ArgumentException("audio_files is empty.");
+        var output = Sandbox.Resolve(args.OutputFilename ?? "merged_audio.wav", SessionId);
+        var list = Path.Combine(WorkPath, $"concat_{Guid.NewGuid():N}.txt");
         try
         {
-            await proc.WaitForExitAsync(cts.Token);
+            // ffmpeg's own list format: a quote inside a quoted name is written as '\''
+            await File.WriteAllLinesAsync(list, args.AudioFiles.Select(f => $"file '{Sandbox.Resolve(f, SessionId).Replace('\\', '/').Replace("'", @"'\''")}'"));
+            await FfmpegRunner.RunAsync(TimeSpan.FromMinutes(2), "-f", "concat", "-safe", "0", "-i", list, "-c", "copy", output);
         }
-        catch (OperationCanceledException)
-        {
-            proc.Kill();
-            throw new Exception("FFmpeg merge timed out.");
-        }
-
-        var stderr = await stderrTask;
-
-        if (!File.Exists(outputPath))
-            throw new Exception($"FFmpeg failed. Error log: {stderr}");
-
-        return $"Merged audio saved: {outputPath}";
+        finally { File.Delete(list); }
+        return $"Merged audio saved: {output}";
     }
 
     public override ToolFunction GetToolFunction() => new ToolFunction(

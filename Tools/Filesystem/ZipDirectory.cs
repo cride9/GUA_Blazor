@@ -1,7 +1,5 @@
-﻿using GUA_Blazor.Helper;
 using LlmTornado.Common;
 using System.IO.Compression;
-using System.Security;
 using System.Text.Json.Serialization;
 
 namespace GUA_Blazor.Tools.Filesystem;
@@ -42,8 +40,7 @@ public class ZipDirectory : AITool<ZipDirectoryArguments>
             throw new Exception($"Source not found: {args.SourcePath}");
         }
 
-        var relativePath = Path.GetRelativePath(SessionSandbox.GetSessionPath(SessionId), fullDestPath).Replace('\\', '/');
-        var downloadUrl = $"/sessions/{SessionId}/{relativePath}";
+        var downloadUrl = SessionFolders.Url(SessionId, fullDestPath);
         return $"Archive created at {fullDestPath}. Download link: [Download archive]({downloadUrl})";
     }
 

@@ -1,4 +1,4 @@
-﻿/* ── Reset & base ── */
+/* ── Reset & base ── */
 *, *::before, *::after {
     box-sizing: border-box;
     margin: 0;
@@ -1711,3 +1711,10 @@ html, body {
     width: 14px;
     height: 14px;
 }
+
+/* ── Sidebar entries ── */
+.sidebar a.new-chat-btn { text-decoration: none; }
+.history-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: inherit; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.history-delete { padding: 2px 6px; color: var(--muted); background: none; border: 0; cursor: pointer; opacity: 0; }
+.history-item:hover .history-delete, .history-delete:focus-visible { opacity: 1; }
+.history-delete:hover { color: var(--text); }

@@ -1,40 +1,19 @@
-﻿using GUA_Blazor.Helper;
 using System.Security;
 
 namespace GUA_Blazor.Tools;
 
+/// <summary>Keeps every file tool inside the folder of its own chat.</summary>
 internal static class Sandbox
 {
-    internal static string Resolve(string relativePath, string sessionId)
+    /// <summary>Turns a path from the model into a full path. Empty means the work folder itself.</summary>
+    internal static string Resolve(string? path, string sessionId)
     {
-        if (string.IsNullOrWhiteSpace(relativePath))
-            throw new ArgumentException("relativePath cannot be null or empty.", nameof(relativePath));
+        var work = SessionFolders.Work(sessionId);
+        path = path?.Trim() ?? "";
+        if (Path.IsPathFullyQualified(path) && SessionFolders.IsInside(path, SessionFolders.Of(sessionId))) return Path.GetFullPath(path);
 
-        if (string.IsNullOrWhiteSpace(sessionId))
-            throw new ArgumentException("sessionId cannot be null or empty.", nameof(sessionId));
-
-        string basePath = SessionSandbox.GetWorkPath(sessionId);
-
-        if (Path.IsPathRooted(relativePath))
-        {
-            var fullPath = Path.GetFullPath(relativePath);
-            if (!SessionSandbox.IsPathAllowed(fullPath, sessionId))
-                throw new SecurityException("Access denied: Path outside session sandbox!");
-            return fullPath;
-        }
-        else
-        {
-            string relative = relativePath.TrimStart('/', '\\');
-
-            if (relative.StartsWith("..") || relative.Contains(".."))
-                throw new SecurityException("Path traversal attempt detected!");
-
-            string full = Path.GetFullPath(Path.Combine(basePath, relative));
-
-            if (!SessionSandbox.IsPathAllowed(full, sessionId))
-                throw new SecurityException("Access denied: Path outside session sandbox!");
-
-            return full;
-        }
+        // Models often write "/file.txt" when they mean the work folder.
+        var full = Path.GetFullPath(Path.Combine(work, path.TrimStart('/', '\\')));
+        return SessionFolders.IsInside(full, SessionFolders.Of(sessionId)) ? full : throw new SecurityException("Access denied: the path is outside this chat's folder.");
     }
 }

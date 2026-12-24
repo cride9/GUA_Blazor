@@ -1,4 +1,3 @@
-﻿using GUA_Blazor.Helper;
 using LlmTornado.Common;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -32,8 +31,7 @@ public class CreatePdf : AITool<CreatePdfArguments>
                 page.Content().Markdown(markdownText);
             });
          }).GeneratePdf(fullPath);
-        var relativePath = Path.GetRelativePath(SessionSandbox.GetSessionPath(SessionId), fullPath).Replace('\\', '/');
-        var downloadUrl = $"/sessions/{SessionId}/{relativePath}";
+        var downloadUrl = SessionFolders.Url(SessionId, fullPath);
         return $"PDF created: {fullPath}. Download link: [Download PDF]({downloadUrl})";
     }
 

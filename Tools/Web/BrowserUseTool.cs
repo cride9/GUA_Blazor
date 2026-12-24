@@ -1,4 +1,4 @@
-﻿using LlmTornado.Common;
+using LlmTornado.Common;
 using Microsoft.Playwright;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -336,7 +336,7 @@ public class BrowserSession
             await WaitForNetworkIdle();
             return $"Clicked element [{index}] successfully.";
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return $"Failed to click element [{index}]. The element may be inside an iframe, canvas, or re-rendered. STRATEGY: Look at the [x, y] coordinates of the element in the state and use 'click_coordinates' instead.";
         }
@@ -760,9 +760,8 @@ public sealed class BrowserState
     public string? Instructions { get; set; }
 
     [JsonPropertyName("interactive_elements_map")]
-    public string InteractiveElements { get; set; }
+    public string? InteractiveElements { get; set; }
 
-    // ha base64-ben jön
     [JsonPropertyName("screenshot_base64")]
     public string? ScreenshotBase64 { get; set; }
 

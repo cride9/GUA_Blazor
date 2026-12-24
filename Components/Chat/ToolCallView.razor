@@ -1,0 +1,41 @@
+@using System.Text.Encodings.Web
+@using System.Text.Json
+@inject IJSRuntime JS
+
+<div class="toolcall-container">
+    <button class="toolcall-toggle" aria-expanded="@(isOpen ? "true" : "false")" @onclick="() => isOpen = !isOpen">
+        <span class="toolcall-label">@Call.Name</span>
+        <svg class="toolcall-arrow @(isOpen ? "expanded" : "")" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+        </svg>
+    </button>
+    @if (isOpen)
+    {
+        <div class="toolcall-dropdown">
+            <div class="toolcall-header">
+                <span>@Call.Name</span>
+                <button class="toolcall-copy" @onclick="CopyAsync">Copy</button>
+            </div>
+            <pre class="toolcall-json"><code>@Formatted</code></pre>
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    private bool isOpen;
+
+    [Parameter, EditorRequired] public ToolCall Call { get; set; } = default!;
+
+    private string Formatted
+    {
+        get
+        {
+            try { return JsonSerializer.Serialize(JsonDocument.Parse(Call.Arguments), Indented); }
+            catch (JsonException) { return Call.Arguments; }
+        }
+    }
+
+    private async Task CopyAsync() => await JS.InvokeVoidAsync("navigator.clipboard.writeText", Formatted);
+}

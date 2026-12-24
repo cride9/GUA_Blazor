@@ -1,4 +1,4 @@
-﻿using AngleSharp;
+using AngleSharp;
 using AngleSharp.Dom;
 using AngleSharp.Html.Dom;
 using System.Text;
@@ -120,7 +120,7 @@ public static class WebScraper
                 string htmlContent = await response.Content.ReadAsStringAsync();
 
                 // Itt hívjuk meg a továbbfejlesztett HTML feldolgozót
-                var (extractedText, links) = ExtractTextAndLinksFromHtml(htmlContent, uri);
+                var (extractedText, links) = await ExtractTextAndLinksFromHtml(htmlContent, uri);
 
                 // Összeállítjuk a végső kimenetet
                 var resultBuilder = new StringBuilder();
@@ -157,10 +157,10 @@ public static class WebScraper
     /// <summary>
     /// Uses AngleSharp to parse HTML and extract the main text content.
     /// </summary>
-    private static (string Text, List<string> Links) ExtractTextAndLinksFromHtml(string htmlContent, Uri baseUri)
+    private static async Task<(string Text, List<string> Links)> ExtractTextAndLinksFromHtml(string htmlContent, Uri baseUri)
     {
         var context = BrowsingContext.New(Configuration.Default);
-        IDocument document = context.OpenAsync(req => req.Content(htmlContent)).Result;
+        IDocument document = await context.OpenAsync(req => req.Content(htmlContent));
 
         // --- 1. Linkek kigyűjtése ---
         var uniqueLinks = new HashSet<string>();
@@ -179,24 +179,9 @@ public static class WebScraper
         }
 
         // --- 2. Zajszűrés és szöveg kinyerése ---
-        IElement contentElement = null;
-
-        // Stratégia: Próbáljuk megtalálni a fő tartalmi részt
-        string[] contentSelectors = { "main", "article", "[role='main']", "#content", "#main-content", ".post-content", ".article-body" };
-        foreach (var selector in contentSelectors)
-        {
-            contentElement = document.QuerySelector(selector);
-            if (contentElement != null)
-            {
-                break; // Megvan, ezt használjuk!
-            }
-        }
-
-        // Ha nem találtunk specifikus tartalmi részt, használjuk a body-t fallbackként
-        if (contentElement == null)
-        {
-            contentElement = document.Body;
-        }
+        string[] contentSelectors = ["main", "article", "[role='main']", "#content", "#main-content", ".post-content", ".article-body"];
+        var contentElement = contentSelectors.Select(document.QuerySelector).FirstOrDefault(e => e is not null) ?? document.Body;
+        if (contentElement is null) return ("", [.. uniqueLinks]);
 
         // Távolítsuk el a felesleges elemeket a kiválasztott (vagy a body) részből
         var elementsToRemove = contentElement.QuerySelectorAll("script, style, nav, header, footer, aside, form, noscript, svg, button, input, [role='navigation'], [role='banner'], [role='contentinfo'], [class*='cookie'], [id*='cookie']");

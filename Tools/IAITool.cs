@@ -1,4 +1,4 @@
-﻿using LlmTornado.ChatFunctions;
+using LlmTornado.ChatFunctions;
 using LlmTornado.Common;
 
 namespace GUA_Blazor.Tools;

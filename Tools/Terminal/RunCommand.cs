@@ -1,4 +1,4 @@
-﻿using LlmTornado.Common;
+using LlmTornado.Common;
 using System.Diagnostics;
 using System.Security;
 using System.Text.Json.Serialization;
@@ -34,7 +34,6 @@ public class RunCommand : AITool<RunCommandArguments>
         var psi = new ProcessStartInfo
         {
             FileName = isWindows ? "cmd.exe" : "/bin/bash",
-            Arguments = isWindows ? $"/C \"{cmd}\"" : $"-c \"{cmd.Replace("\"", "\\\"")}\"",
             WorkingDirectory = cwd,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
@@ -42,6 +41,9 @@ public class RunCommand : AITool<RunCommandArguments>
             UseShellExecute = false,
             CreateNoWindow = true,
         };
+
+        if (isWindows) psi.Arguments = $"/S /C \"{cmd}\""; // with /S, cmd takes everything between the outer quotes as it is
+        else { psi.ArgumentList.Add("-c"); psi.ArgumentList.Add(cmd); }
 
         psi.Environment["CI"] = "true";
         psi.Environment["npm_config_yes"] = "true";
@@ -71,6 +73,7 @@ public class RunCommand : AITool<RunCommandArguments>
         process.Exited += (_, _) =>
         {
             session.AppendLog($"[exit {process.ExitCode}]");
+            if (session.CurrentProcess != process) return; // killed, and the next command already runs
             session.MarkFinished();
 
             var cdMatch = System.Text.RegularExpressions.Regex
@@ -83,19 +86,11 @@ public class RunCommand : AITool<RunCommandArguments>
                     session.WorkingDirectory = newDir;
             }
 
-            process.Dispose();
         };
 
         process.Start();
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
-
-        Task.Delay(500).ContinueWith(_ =>
-        {
-            try { process.StandardInput.WriteLine("y"); } catch { }
-        });
-
-        Task.Delay(10000);
 
         return $"Command started in session '{session.Id}'. CWD: {cwd}. " +
                $"Use read_terminal_output to check results.";

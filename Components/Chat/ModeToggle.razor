@@ -1,0 +1,26 @@
+<div class="mode-toggle-wrapper">
+    <span class="mode-label @(IsAgent ? "" : "active")">Chat</span>
+    <button class="mode-toggle @(IsAgent ? "agent" : "")" role="switch" aria-checked="@(IsAgent ? "true" : "false")" aria-label="Agent mode"
+            title="@(IsAgent ? "Switch to Chat" : "Switch to Agent")" @onclick="() => IsAgentChanged.InvokeAsync(!IsAgent)">
+        <div class="mode-toggle-thumb">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                @if (IsAgent)
+                {
+                    <rect x="9" y="9" width="6" height="6" />
+                    <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" />
+                    <rect x="4" y="4" width="16" height="16" rx="2" />
+                }
+                else
+                {
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                }
+            </svg>
+        </div>
+    </button>
+    <span class="mode-label @(IsAgent ? "active" : "")">Agent</span>
+</div>
+
+@code {
+    [Parameter] public bool IsAgent { get; set; }
+    [Parameter] public EventCallback<bool> IsAgentChanged { get; set; }
+}

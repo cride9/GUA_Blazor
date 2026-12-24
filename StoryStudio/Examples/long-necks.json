@@ -1,0 +1,834 @@
+{
+ "title": "Every Lie Makes Your Neck Longer",
+ "caption": "In this town, every lie makes your neck 10 cm longer. Wait for mom. 😳",
+ "hashtags": [
+  "inthistown",
+  "storytime",
+  "animation",
+  "plottwist"
+ ],
+ "music": "sneaky",
+ "cast": [
+  {
+   "id": "me",
+   "name": "Milo",
+   "look": {
+    "age": "kid",
+    "skin": "tan",
+    "hair": "curly",
+    "hairColor": "brown",
+    "shirt": "yellow",
+    "pants": "blue",
+    "accessory": "none"
+   },
+   "voice": "A playful teenage boy, bright and a little breathy, talks fast like he is telling a friend a secret, American accent"
+  },
+  {
+   "id": "mom",
+   "name": "Mom",
+   "look": {
+    "age": "adult",
+    "skin": "tan",
+    "hair": "bun",
+    "hairColor": "brown",
+    "shirt": "teal",
+    "pants": "navy",
+    "accessory": "none"
+   },
+   "voice": "A warm woman in her thirties, soft and caring voice, American accent"
+  },
+  {
+   "id": "tim",
+   "name": "Tim",
+   "look": {
+    "age": "adult",
+    "skin": "light",
+    "hair": "short",
+    "hairColor": "blond",
+    "shirt": "green",
+    "pants": "brown",
+    "accessory": "tie"
+   },
+   "voice": "A cheerful middle-aged man"
+  },
+  {
+   "id": "ann",
+   "name": "Ann",
+   "look": {
+    "age": "adult",
+    "skin": "deep",
+    "hair": "long",
+    "hairColor": "black",
+    "shirt": "pink",
+    "pants": "purple",
+    "accessory": "none"
+   },
+   "voice": "A calm young woman"
+  },
+  {
+   "id": "gus",
+   "name": "Gus",
+   "look": {
+    "age": "adult",
+    "skin": "light",
+    "hair": "cap",
+    "hairColor": "ginger",
+    "shirt": "orange",
+    "pants": "gray",
+    "accessory": "scarf"
+   },
+   "voice": "A goofy man"
+  },
+  {
+   "id": "mayor",
+   "name": "Mayor",
+   "look": {
+    "age": "adult",
+    "skin": "light",
+    "hair": "short",
+    "hairColor": "silver",
+    "shirt": "black",
+    "pants": "black",
+    "accessory": "tophat"
+   },
+   "voice": "A pompous old man"
+  },
+  {
+   "id": "stranger",
+   "name": "Stranger",
+   "look": {
+    "age": "adult",
+    "skin": "light",
+    "hair": "bald",
+    "hairColor": "black",
+    "shirt": "gray",
+    "pants": "black",
+    "accessory": "none"
+   },
+   "voice": "An old man with a dry, hollow, emotionless voice"
+  },
+  {
+   "id": "kira",
+   "name": "Kira",
+   "look": {
+    "age": "teen",
+    "skin": "olive",
+    "hair": "long",
+    "hairColor": "ginger",
+    "shirt": "purple",
+    "pants": "navy",
+    "accessory": "none"
+   },
+   "voice": "A confident teenage girl"
+  },
+  {
+   "id": "dex",
+   "name": "Dex",
+   "look": {
+    "age": "teen",
+    "skin": "dark",
+    "hair": "spiky",
+    "hairColor": "black",
+    "shirt": "red",
+    "pants": "gray",
+    "accessory": "headband"
+   },
+   "voice": "A cocky teenage boy"
+  },
+  {
+   "id": "teacher",
+   "name": "Teacher",
+   "look": {
+    "age": "adult",
+    "skin": "olive",
+    "hair": "bun",
+    "hairColor": "silver",
+    "shirt": "navy",
+    "pants": "brown",
+    "accessory": "glasses"
+   },
+   "voice": "A strict older woman"
+  }
+ ],
+ "shots": [
+  {
+   "set": "town",
+   "time": "day",
+   "camera": "medium",
+   "speaker": "me",
+   "text": "In this town, every time you lie,",
+   "emotion": "calm, mysterious storyteller",
+   "actors": [
+    {
+     "id": "tim",
+     "at": "left",
+     "pose": "talk",
+     "face": "happy"
+    },
+    {
+     "id": "ann",
+     "at": "right",
+     "pose": "stand",
+     "face": "neutral"
+    }
+   ],
+   "move": "dive",
+   "fx": "whoosh"
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "camera": "medium",
+   "speaker": "me",
+   "text": "your neck grows ten centimeters.",
+   "emotion": "calm, mysterious storyteller, with a hint of disgust",
+   "actors": [
+    {
+     "id": "tim",
+     "at": "left",
+     "pose": "talk",
+     "face": "grin",
+     "neck": 0.5
+    },
+    {
+     "id": "ann",
+     "at": "right",
+     "pose": "scared",
+     "face": "shocked"
+    }
+   ],
+   "move": "arcright",
+   "fx": "crack",
+   "popText": "CRACK!",
+   "focus": "tim",
+   "hitAt": 0.55
+  },
+  {
+   "set": "street",
+   "time": "day",
+   "camera": "medium",
+   "speaker": "me",
+   "text": "So nobody trusts a man in a scarf.",
+   "emotion": "dry, amused",
+   "actors": [
+    {
+     "id": "gus",
+     "at": "center",
+     "pose": "stand",
+     "face": "worried"
+    }
+   ],
+   "move": "spin",
+   "crowd": "neutral",
+   "focus": "gus"
+  },
+  {
+   "set": "stage",
+   "time": "day",
+   "camera": "low",
+   "speaker": "me",
+   "text": "The mayor hasn't seen his own feet in years.",
+   "emotion": "deadpan",
+   "actors": [
+    {
+     "id": "mayor",
+     "at": "back",
+     "pose": "cheer",
+     "face": "grin",
+     "neck": 2.6
+    }
+   ],
+   "move": "arcleft",
+   "fx": "boom",
+   "crowd": "none"
+  },
+  {
+   "set": "hallway",
+   "time": "day",
+   "camera": "medium",
+   "speaker": "me",
+   "text": "And this is me. I've never told a lie.",
+   "emotion": "warm",
+   "actors": [
+    {
+     "id": "me",
+     "at": "center",
+     "pose": "stand",
+     "face": "happy",
+     "neck": -0.12
+    }
+   ],
+   "move": "whip",
+   "fx": "whoosh"
+  },
+  {
+   "set": "hallway",
+   "time": "day",
+   "camera": "close",
+   "speaker": "me",
+   "text": "I have no neck at all.",
+   "emotion": "amused",
+   "actors": [
+    {
+     "id": "me",
+     "at": "center",
+     "pose": "stand",
+     "face": "worried"
+    }
+   ],
+   "move": "vertigo"
+  },
+  {
+   "set": "hallway",
+   "time": "day",
+   "camera": "medium",
+   "speaker": "me",
+   "text": "The other kids use my head as an armrest.",
+   "emotion": "sympathetic, amused",
+   "actors": [
+    {
+     "id": "dex",
+     "at": "left",
+     "pose": "lean",
+     "face": "grin"
+    },
+    {
+     "id": "me",
+     "at": "right",
+     "pose": "stand",
+     "face": "sad"
+    }
+   ],
+   "focus": "me",
+   "move": "arcright"
+  },
+  {
+   "set": "classroom",
+   "time": "day",
+   "camera": "medium",
+   "speaker": "me",
+   "text": "Then one Monday, I forgot my homework.",
+   "emotion": "ominous, slower",
+   "actors": [
+    {
+     "id": "teacher",
+     "at": "left",
+     "pose": "point",
+     "face": "angry",
+     "neck": 0.25
+    },
+    {
+     "id": "me",
+     "at": "right",
+     "pose": "scared",
+     "face": "shocked"
+    }
+   ],
+   "fx": "shake",
+   "focus": "me",
+   "move": "dive"
+  },
+  {
+   "set": "classroom",
+   "time": "day",
+   "camera": "close",
+   "speaker": "me",
+   "text": "My dog ate it!",
+   "emotion": "panicking, blurting it out",
+   "actors": [
+    {
+     "id": "me",
+     "at": "center",
+     "pose": "shrug",
+     "face": "worried"
+    }
+   ],
+   "move": "roll"
+  },
+  {
+   "set": "classroom",
+   "time": "day",
+   "camera": "medium",
+   "speaker": "me",
+   "text": "And something in my neck went crack.",
+   "emotion": "quiet, disgusted, dramatic",
+   "actors": [
+    {
+     "id": "me",
+     "at": "center",
+     "pose": "glitch",
+     "face": "shocked",
+     "neck": 0.55
+    }
+   ],
+   "fx": "crack",
+   "popText": "CRACK!",
+   "move": "vertigo",
+   "hitAt": 1.2
+  },
+  {
+   "set": "classroom",
+   "time": "day",
+   "camera": "close",
+   "speaker": "me",
+   "text": "I don't have a dog.",
+   "emotion": "deadpan whisper",
+   "actors": [
+    {
+     "id": "me",
+     "at": "center",
+     "pose": "stand",
+     "face": "worried"
+    }
+   ],
+   "move": "push"
+  },
+  {
+   "set": "classroom",
+   "time": "day",
+   "camera": "wide",
+   "speaker": "me",
+   "text": "But for the first time, everybody could see me.",
+   "emotion": "warm, hopeful",
+   "actors": [
+    {
+     "id": "me",
+     "at": "center",
+     "pose": "stand",
+     "face": "happy"
+    }
+   ],
+   "crowd": "neutral",
+   "move": "spin",
+   "fx": "sparkle"
+  },
+  {
+   "set": "hallway",
+   "time": "day",
+   "camera": "close",
+   "speaker": "me",
+   "text": "So I lied again.",
+   "emotion": "mischievous",
+   "actors": [
+    {
+     "id": "me",
+     "at": "center",
+     "pose": "stand",
+     "face": "grin"
+    }
+   ],
+   "move": "whip",
+   "fx": "whoosh"
+  },
+  {
+   "set": "park",
+   "time": "day",
+   "camera": "medium",
+   "speaker": "me",
+   "text": "I have a girlfriend! She goes to another school.",
+   "emotion": "bragging",
+   "actors": [
+    {
+     "id": "me",
+     "at": "left",
+     "pose": "talk",
+     "face": "smug",
+     "neck": 1.0
+    },
+    {
+     "id": "kira",
+     "at": "right",
+     "pose": "stand",
+     "face": "shocked"
+    }
+   ],
+   "fx": "crack",
+   "popText": "CRACK!",
+   "move": "arcleft",
+   "focus": "me",
+   "hitAt": 1.0
+  },
+  {
+   "set": "street",
+   "time": "day",
+   "camera": "low",
+   "speaker": "me",
+   "text": "I read the terms and conditions!",
+   "emotion": "very smug",
+   "actors": [
+    {
+     "id": "me",
+     "at": "center",
+     "pose": "shrug",
+     "face": "grin",
+     "neck": 2.2
+    }
+   ],
+   "fx": "crack",
+   "popText": "CRACK!",
+   "move": "spin",
+   "hitAt": 1.0
+  },
+  {
+   "set": "court",
+   "time": "day",
+   "camera": "low",
+   "speaker": "me",
+   "text": "By Friday, I was the star of the basketball team.",
+   "emotion": "excited",
+   "actors": [
+    {
+     "id": "me",
+     "at": "center",
+     "pose": "cheer",
+     "face": "grin"
+    },
+    {
+     "id": "dex",
+     "at": "farleft",
+     "pose": "jump",
+     "face": "shocked"
+    },
+    {
+     "id": "kira",
+     "at": "farright",
+     "pose": "cheer",
+     "face": "happy"
+    }
+   ],
+   "prop": "ball",
+   "focus": "me",
+   "fx": "whoosh",
+   "move": "arcright"
+  },
+  {
+   "set": "house",
+   "time": "sunset",
+   "camera": "wide",
+   "speaker": "me",
+   "text": "By Sunday, my head came out of the chimney.",
+   "emotion": "amused",
+   "actors": [
+    {
+     "id": "me",
+     "at": "back",
+     "pose": "stand",
+     "face": "worried",
+     "neck": 4.6
+    }
+   ],
+   "fx": "crash",
+   "hitAt": 0.9,
+   "move": "dive"
+  },
+  {
+   "set": "house",
+   "time": "sunset",
+   "camera": "close",
+   "speaker": "me",
+   "text": "And it wouldn't go back in.",
+   "emotion": "quiet, worried",
+   "actors": [
+    {
+     "id": "me",
+     "at": "back",
+     "pose": "stand",
+     "face": "sad"
+    }
+   ],
+   "move": "spin"
+  },
+  {
+   "set": "house",
+   "time": "night",
+   "camera": "wide",
+   "speaker": "mom",
+   "text": "Honey? Are you okay up there?",
+   "emotion": "worried mother calling up from below, tender",
+   "actors": [
+    {
+     "id": "mom",
+     "at": "right",
+     "pose": "stand",
+     "face": "worried",
+     "look": "up",
+     "turn": "away"
+    },
+    {
+     "id": "me",
+     "at": "back",
+     "pose": "stand",
+     "face": "sad",
+     "look": "down"
+    }
+   ],
+   "focus": "mom",
+   "move": "pull"
+  },
+  {
+   "set": "house",
+   "time": "night",
+   "camera": "close",
+   "speaker": "me",
+   "text": "I'm fine.",
+   "emotion": "small, trembling, holding back tears",
+   "actors": [
+    {
+     "id": "me",
+     "at": "back",
+     "pose": "stand",
+     "face": "sad"
+    }
+   ],
+   "move": "push"
+  },
+  {
+   "set": "house",
+   "time": "night",
+   "camera": "wide",
+   "speaker": "me",
+   "text": "And that was the biggest lie of all.",
+   "emotion": "slow, heavy",
+   "actors": [
+    {
+     "id": "me",
+     "at": "back",
+     "pose": "stand",
+     "face": "shocked",
+     "neck": 19
+    }
+   ],
+   "fx": "boing",
+   "slow": true,
+   "move": "arcleft"
+  },
+  {
+   "set": "clouds",
+   "time": "night",
+   "camera": "medium",
+   "speaker": "me",
+   "text": "Up there, it was cold. And really quiet.",
+   "emotion": "soft, lonely",
+   "actors": [
+    {
+     "id": "me",
+     "at": "center",
+     "pose": "stand",
+     "face": "sad",
+     "look": "left"
+    }
+   ],
+   "fx": "wind",
+   "move": "arcright"
+  },
+  {
+   "set": "clouds",
+   "time": "night",
+   "camera": "close",
+   "speaker": "me",
+   "text": "But I wasn't alone.",
+   "emotion": "whispering, frightened",
+   "actors": [
+    {
+     "id": "me",
+     "at": "center",
+     "pose": "stand",
+     "face": "shocked"
+    }
+   ],
+   "move": "pull",
+   "cutMusic": false,
+   "crowd": "void",
+   "fx": "boom"
+  },
+  {
+   "set": "clouds",
+   "time": "night",
+   "camera": "medium",
+   "speaker": "stranger",
+   "text": "We're all fine, too.",
+   "emotion": "flat, empty, unsettling, slow",
+   "actors": [
+    {
+     "id": "stranger",
+     "at": "center",
+     "pose": "stand",
+     "face": "void",
+     "neck": 3
+    }
+   ],
+   "crowd": "void",
+   "move": "spin"
+  },
+  {
+   "set": "clouds",
+   "time": "night",
+   "camera": "close",
+   "speaker": "me",
+   "text": "I'm not fine. I just wanted people to see me.",
+   "emotion": "whispering, honest, close to crying",
+   "actors": [
+    {
+     "id": "me",
+     "at": "center",
+     "pose": "stand",
+     "face": "sad"
+    }
+   ],
+   "move": "arcleft"
+  },
+  {
+   "set": "house",
+   "time": "night",
+   "camera": "wide",
+   "speaker": "me",
+   "text": "And I started to shrink.",
+   "emotion": "soft, relieved",
+   "actors": [
+    {
+     "id": "me",
+     "at": "back",
+     "pose": "stand",
+     "face": "worried",
+     "neck": 0
+    }
+   ],
+   "fx": "shrink",
+   "slow": true,
+   "move": "arcright"
+  },
+  {
+   "set": "livingroom",
+   "time": "night",
+   "camera": "medium",
+   "speaker": "me",
+   "text": "All the way down, into my mom's arms.",
+   "emotion": "warm",
+   "actors": [
+    {
+     "id": "mom",
+     "at": "left",
+     "pose": "hug",
+     "face": "happy",
+     "look": "right"
+    },
+    {
+     "id": "me",
+     "at": "right",
+     "pose": "hug",
+     "face": "happy",
+     "look": "left",
+     "neck": 0
+    }
+   ],
+   "move": "arcleft"
+  },
+  {
+   "set": "livingroom",
+   "time": "night",
+   "camera": "close",
+   "speaker": "mom",
+   "text": "I will always love you.",
+   "emotion": "tender, warm, loving",
+   "actors": [
+    {
+     "id": "mom",
+     "at": "center",
+     "pose": "stand",
+     "face": "happy"
+    }
+   ],
+   "move": "push"
+  },
+  {
+   "set": "livingroom",
+   "time": "night",
+   "camera": "medium",
+   "speaker": "me",
+   "text": "And her neck didn't move.",
+   "emotion": "touched, quiet",
+   "actors": [
+    {
+     "id": "mom",
+     "at": "left",
+     "pose": "hug",
+     "face": "happy"
+    },
+    {
+     "id": "me",
+     "at": "right",
+     "pose": "hug",
+     "face": "happy",
+     "look": "left"
+    }
+   ],
+   "fx": "sparkle",
+   "move": "arcright",
+   "focus": "mom"
+  },
+  {
+   "set": "livingroom",
+   "time": "night",
+   "camera": "close",
+   "speaker": "me",
+   "text": "So I asked her. Is Dad really on a business trip?",
+   "emotion": "innocent, curious",
+   "actors": [
+    {
+     "id": "me",
+     "at": "center",
+     "pose": "stand",
+     "face": "neutral"
+    }
+   ],
+   "cutMusic": true,
+   "move": "push"
+  },
+  {
+   "set": "livingroom",
+   "time": "night",
+   "camera": "close",
+   "speaker": "mom",
+   "text": "Of course, sweetie.",
+   "emotion": "too quick, forced smile, nervous",
+   "actors": [
+    {
+     "id": "mom",
+     "at": "center",
+     "pose": "stand",
+     "face": "grin"
+    }
+   ],
+   "move": "vertigo"
+  },
+  {
+   "set": "livingroom",
+   "time": "night",
+   "camera": "wide",
+   "speaker": "me",
+   "text": "",
+   "emotion": "",
+   "actors": [
+    {
+     "id": "mom",
+     "at": "left",
+     "pose": "glitch",
+     "face": "grin",
+     "neck": 2.5
+    },
+    {
+     "id": "me",
+     "at": "right",
+     "pose": "scared",
+     "face": "shocked"
+    }
+   ],
+   "fx": "crash",
+   "focus": "mom",
+   "seconds": 2.1,
+   "popText": "CRACK!",
+   "hitAt": 0.12,
+   "move": "roll"
+  }
+ ]
+}

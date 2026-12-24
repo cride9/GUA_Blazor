@@ -1,0 +1,15 @@
+.card { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.card.rejected { opacity: .5; }
+.screen { aspect-ratio: 9 / 16; display: grid; place-content: center; gap: 12px; text-align: center; overflow: hidden; background: #000; border-radius: var(--radius-sm); color: var(--text-secondary); }
+video { width: 100%; height: 100%; object-fit: contain; }
+progress { width: 160px; accent-color: var(--accent); }
+h2 { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.meta { font-size: 13px; color: var(--text-secondary); }
+.error { font-size: 13px; color: #ff9d8a; overflow-wrap: anywhere; }
+textarea { width: 100%; padding: 8px 10px; font: inherit; font-size: 13px; color: var(--text); background: var(--bg); border: 1px solid var(--border-hover); border-radius: var(--radius-sm); resize: vertical; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; }
+button, .button { padding: 8px 12px; font: inherit; font-size: 13px; color: var(--text); background: var(--user-bg); border: 1px solid var(--border-hover); border-radius: var(--radius-sm); text-decoration: none; cursor: pointer; }
+button:hover, .button:hover { border-color: var(--muted); }
+.primary { color: #14110a; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+.quiet { color: var(--text-secondary); background: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

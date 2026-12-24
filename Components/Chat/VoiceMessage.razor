@@ -1,0 +1,35 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<div class="voice-message-container" @ref="container">
+    <button class="voice-play-btn" type="button" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg></button>
+    <div class="voice-waveform paused">
+        @for (var i = 0; i < 6; i++)
+        {
+            <div class="voice-wave-bar"></div>
+        }
+    </div>
+    <span class="voice-time">0:00 / 0:00</span>
+    <div class="voice-progress-container"><div class="voice-progress-bar" style="width: 0%"></div></div>
+    <button class="voice-volume-btn" type="button" aria-label="Mute">
+        <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" /></svg>
+    </button>
+    <audio src="@Source" preload="metadata"></audio>
+</div>
+
+@code {
+    private ElementReference container;
+
+    [Parameter, EditorRequired] public string Source { get; set; } = "";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await JS.InvokeVoidAsync("voicePlayer.init", container);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try { await JS.InvokeVoidAsync("voicePlayer.dispose", container); }
+        catch (JSDisconnectedException) { /* the page is gone, and its player with it */ }
+    }
+}

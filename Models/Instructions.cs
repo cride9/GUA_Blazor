@@ -122,8 +122,7 @@ Before executing ANY tool calls on a multi-step task, you MUST create a structur
 | `read_file` | Read file content | Use before editing. Use `search_in_files` instead if you need to locate something across many files. |
 | `edit_file` | Modify existing file content | Read the file first. Apply minimal, precise edits. |
 | `delete_file` | Delete a file | Irreversible. Only call when explicitly instructed or logically required. |
-| `move_file` | Move file to a new path | Prefer over delete+create. Confirm destination path is valid. |
-| `rename_file` | Rename a file in place | Use instead of move when only the name changes. |
+| `move_file` | Move or rename a file | Prefer over delete+create. Confirm destination path is valid. |
 | `search_in_files` | Search across files by content or pattern | Prefer this over reading multiple files blindly. Use it to locate definitions, usages, config keys, etc. |
 | `list_directory` | List directory contents | Always call this before assuming what files exist. Use recursively when exploring unknown project structures. |
 

@@ -1,0 +1,57 @@
+@using GUA_Blazor.Tools
+@using Markdig
+
+@if (!Message.IsEmpty)
+{
+    <div class="message @(Message.IsUser ? "user-msg" : "ai-msg")">
+        <div class="avatar @(Message.IsUser ? "user-avatar" : "ai-avatar")">@(Message.IsUser ? "U" : "G")</div>
+        <div class="message-content-wrapper">
+            @if (!string.IsNullOrWhiteSpace(Message.Content))
+            {
+                <div class="bubble @(Message.IsUser ? "user-bubble" : "ai-bubble") markdown-body">@((MarkupString)Markdown.ToHtml(Message.Content, Pipeline))</div>
+            }
+            @if (Message.VoiceFile is not null)
+            {
+                <VoiceMessage Source="@Url(Message.VoiceFile)" />
+            }
+            @if (Pictures.Any() || Files.Any())
+            {
+                <div class="attachment-row">
+                    @foreach (var url in Pictures)
+                    {
+                        <div class="attachment-thumb-wrapper"><img class="attachment-thumb" src="@url" alt="Attached picture" loading="lazy" @onclick="() => OnPreview.InvokeAsync(url)" /></div>
+                    }
+                    @foreach (var file in Files)
+                    {
+                        <div class="attachment-file-chip">
+                            <span class="attachment-file-icon">@FileKinds.Icon(file)</span>
+                            <span class="attachment-file-name">@Path.GetFileName(file)</span>
+                        </div>
+                    }
+                </div>
+            }
+            @if (Message.ToolCalls.Count > 0)
+            {
+                <div class="toolcall-row">
+                    @foreach (var (index, call) in Message.ToolCalls.Index())
+                    {
+                        <ToolCallView @key="index" Call="call" />
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    // HTML is switched off: web pages the agent reads must not be able to put scripts into the chat.
+    private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().DisableHtml().Build();
+
+    [Parameter, EditorRequired] public ChatMessage Message { get; set; } = default!;
+    [Parameter, EditorRequired] public string SessionId { get; set; } = "";
+    [Parameter] public EventCallback<string> OnPreview { get; set; }
+
+    private IEnumerable<string> Pictures => Message.Attachments.Where(f => FileKinds.Of(f) == FileKind.Image).Concat(Message.Screenshots).Select(Url);
+    private IEnumerable<string> Files => Message.Attachments.Where(f => FileKinds.Of(f) != FileKind.Image);
+    private string Url(string file) => SessionFolders.Url(SessionId, file);
+}

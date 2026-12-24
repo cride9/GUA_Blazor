@@ -1,0 +1,79 @@
+@page "/stories"
+@rendermode InteractiveServer
+@implements IDisposable
+@inject StoryStore Store
+@inject StoryQueue Queue
+@inject IJSRuntime JS
+@inject Microsoft.Extensions.Options.IOptions<StudioOptions> Options
+
+<PageTitle>Stories</PageTitle>
+
+<div class="studio">
+    <header>
+        <a href="/" class="back">← GUA</a>
+        <h1>Stories</h1>
+    </header>
+
+    <form class="order" @onsubmit="Order">
+        <input @bind="wish" @bind:event="oninput" placeholder="What should it be about? Leave empty for a surprise." aria-label="Story idea" />
+        <button type="submit">Make a video</button>
+    </form>
+
+    @if (Store.All.Count == 0)
+    {
+        <p class="empty">No videos yet. The first one starts with the button above.</p>
+    }
+
+    <div class="grid">
+        @foreach (var story in Store.All)
+        {
+            <StoryCard @key="story.Id" Story="story" Progress="Queue.Progress" CanPublish="Options.Value.Instagram.IsConfigured"
+                       OnPublish="() => Queue.PublishAsync(story)" OnRetry="() => Queue.Retry(story)"
+                       OnReject="() => Set(story, StoryState.Rejected)" OnPosted="() => Set(story, StoryState.Published)"
+                       OnTikTok="() => OpenTikTok(story)" OnCaption="caption => SetCaption(story, caption)" />
+        }
+    </div>
+</div>
+
+@code {
+    private string wish = "";
+
+    protected override void OnInitialized()
+    {
+        Store.Changed += Refresh;
+        Queue.ProgressChanged += Refresh;
+    }
+
+    private void Order()
+    {
+        Queue.Order(wish);
+        wish = "";
+    }
+
+    private void Set(StoryRecord story, StoryState state)
+    {
+        story.State = state;
+        Store.Save(story);
+    }
+
+    private void SetCaption(StoryRecord story, string caption)
+    {
+        story.Caption = caption;
+        Store.Save(story);
+    }
+
+    /// <summary>TikTok does not let a tool like this post for you, so it gets you as close as it can: caption copied, upload page open.</summary>
+    private async Task OpenTikTok(StoryRecord story)
+    {
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", story.Caption);
+        await JS.InvokeVoidAsync("open", "https://www.tiktok.com/tiktokstudio/upload", "_blank");
+    }
+
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Store.Changed -= Refresh;
+        Queue.ProgressChanged -= Refresh;
+    }
+}
