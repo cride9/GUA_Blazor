@@ -8,9 +8,30 @@ wish (or nothing) → premise → script → edit → camera plan → voices →
 
 ## Setup on Windows
 
-Open `GUA_Blazor.slnx` in Visual Studio 2026 and press F5. The app downloads what is missing and starts it: ffmpeg, llama.cpp with a language model, Python with the voices.
-The page shows how far it is. The first start downloads up to 30 GB and needs about 40 GB of disk space; later starts work without internet.
-Everything goes to `%LOCALAPPDATA%\GUA`. Delete that folder to start over. Logs are in its `logs` folder.
+Open `GUA_Blazor.slnx` in Visual Studio 2026, pick a profile next to the start button, and press F5.
+The app downloads what is missing and starts it, and the page shows how far it is. The first start downloads up to 30 GB; later starts work without internet.
+
+| Profile | Where things go | To remove it all |
+| :--- | :--- | :--- |
+| **Docker** | Programs in the image, models in the volume `gua`. Only `stories` and `sessions` are in the project folder | Delete the container, the image and the volume `gua` in Docker Desktop |
+| **http** | `%LOCALAPPDATA%\GUA` | Delete that folder |
+
+Docker needs [Docker Desktop](https://docs.docker.com/desktop/features/gpu/) with WSL 2, an NVIDIA card and a current NVIDIA driver (580 or newer).
+WSL gives containers only half of the computer's memory. With 32 GB that is too little for the big model, unless `%USERPROFILE%\.wslconfig` says otherwise (then run `wsl --shutdown` once):
+
+```ini
+[wsl2]
+memory=24GB
+```
+
+A container cannot draw with the card, so filming takes longer there than with the http profile. Without Visual Studio:
+
+```
+docker build -t gua .
+docker run --gpus all --shm-size 1g -p 127.0.0.1:5168:5168 -v gua:/data -v ./stories:/app/stories -v ./sessions:/app/sessions gua
+```
+
+Logs are in the `logs` folder next to the models.
 
 | Computer | Language model | Voices |
 | :--- | :--- | :--- |
@@ -27,7 +48,7 @@ A server that already runs at `LlmUrl` or `VoiceUrl` is used as it is, and nothi
 **On other systems** start `llama-server` on port 8080 and `voice/server.py` on 8083 yourself (`pip install voxcpm soundfile stable-ts`, then `python server.py --prepare` once).
 
 **DeepSeek instead of a local model**: faster on a small card, but not free and not offline.
-Set `LlmUrl` to `https://api.deepseek.com`, and keep the key out of git: `dotnet user-secrets` or the variable `StoryStudio__LlmApiKey`.
+Set `LlmUrl` to `https://api.deepseek.com`, and keep the key out of git: right-click the project, "Manage User Secrets", and write `{ "StoryStudio:LlmApiKey": "..." }`. That works with both profiles.
 
 ## The series
 
@@ -43,7 +64,7 @@ Section `StoryStudio` in `appsettings.json`.
 
 | Setting | Meaning |
 | :--- | :--- |
-| `AutoSetup` | Install and start what is missing (Windows). `false` turns it off |
+| `AutoSetup` | Install and start what is missing (Windows and Docker). `false` turns it off |
 | `SetupFolder` | Where the models and programs go, for example another drive |
 | `LlmFile` | A `.gguf` file to use instead of the model the setup picks |
 | `LlmUrl`, `LlmModel`, `LlmApiKey` | Language model server |
@@ -65,7 +86,7 @@ TikTok's rules do not allow a tool that posts to your own account, so the page c
 | What can be drawn | `Models/Vocabulary.cs`, `wwwroot/studio/people.js`, `sets.js` |
 | Camera moves, captions | `wwwroot/studio/studio.js` |
 | Voices | `voice/server.py` |
-| What gets installed | `Setup/Downloads.cs`, `voice/requirements-*.txt` |
+| What gets installed | `Setup/Downloads.cs`, `voice/requirements-*.txt`, `../Dockerfile` |
 
 A video that failed goes on from its saved `stories/<id>/episode.json`, so you can also edit that file and try again. `Examples/long-necks.json` is a finished episode.
 Sounds and music in `wwwroot/studio/sound` were made for this project. three.js is MIT, the Montserrat font OFL.

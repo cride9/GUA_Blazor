@@ -54,6 +54,12 @@ public sealed class ChildProcesses(string logs) : IDisposable
         return $"{string.Join('\n', lines.TakeLast(6))}\n(All of it: {LogFile(logName)})";
     }
 
+    /// <summary>For the container, where a killed app leaves its programs running until the container stops.</summary>
+    public static void KillLeftovers(params string[] names)
+    {
+        foreach (var process in names.SelectMany(Process.GetProcessesByName)) Kill(process);
+    }
+
     public void Dispose()
     {
         lock (_running) foreach (var process in _running) Kill(process);

@@ -193,7 +193,7 @@ public class BrowserSession
             _playwright = await Playwright.CreateAsync();
             _browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
             {
-                Channel = OperatingSystem.IsWindows() ? "msedge" : null, // comes with Windows, so Playwright has nothing to download
+                Channel = Environment.GetEnvironmentVariable("GUA_BROWSER") ?? (OperatingSystem.IsWindows() ? "msedge" : null), // an installed browser, so that Playwright has nothing to download
                 Headless = Environment.GetEnvironmentVariable("GUA_HEADLESS") != "false", // default headless
                 Args = new[] {
                     "--disable-web-security",

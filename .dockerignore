@@ -1,0 +1,10 @@
+**/bin
+**/obj
+**/.vs
+**/__pycache__
+.git
+Kokoro
+docs
+sessions
+stories
+StoryStudio/voice/data

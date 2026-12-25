@@ -7,6 +7,7 @@ All notable changes to the **GUA (General Usage Agent)** project are documented 
 ### ✨ Added
 * **Story Studio** (`/stories`): writes, voices, films and cuts vertical story videos locally, with approval and Instagram posting.
 * **F5 is the whole setup on Windows**: the app downloads and starts ffmpeg, llama.cpp with a model that suits the computer, and the voices. `browser_use` drives the installed Edge.
+* **A Docker profile** does the same inside a container, so nothing but the videos and chats ends up on the computer.
 * Story Studio can write with the DeepSeek API instead of a local model.
 * The stories form a series: each episode is written from a saved memory of the ones before it, with the same people and voices.
 * Chats are saved and come back after a refresh or restart. They can be deleted, with their files.

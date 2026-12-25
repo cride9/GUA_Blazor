@@ -6,7 +6,7 @@ public sealed record WriterModel(string Name, string Url, string[] Arguments)
     public string FileName => Url[(Url.LastIndexOf('/') + 1)..];
 }
 
-/// <summary>Everything the setup gets from the internet. Versions are fixed, so that what works today still works next year.</summary>
+/// <summary>Everything the setup gets from the internet. The programs are for Windows, the container has them from its Dockerfile. Versions are fixed, so that what works today still works next year.</summary>
 internal static class Downloads
 {
     public const string LlamaVersion = "b13710";

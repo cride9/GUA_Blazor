@@ -19,12 +19,14 @@ public sealed class SetupStep(string name)
 }
 
 /// <summary>
-/// On Windows, gets everything the videos need when the app starts, and starts the servers: ffmpeg, llama.cpp with a model, Python with the voices.
+/// Gets everything the videos need when the app starts, and starts the servers: ffmpeg, llama.cpp with a model, Python with the voices.
+/// Works on Windows, and in the container, whose image (Dockerfile) already has the programs, so that only models and Python packages are missing.
 /// The first start downloads, later ones work without internet. What is already installed or running is used as it is.
 /// </summary>
 public sealed class StudioSetup : BackgroundService
 {
     private static readonly TimeSpan RefreshEvery = TimeSpan.FromMilliseconds(500);
+    private static readonly bool InContainer = Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER") == "true";
 
     private readonly StudioOptions _options;
     private readonly ILogger<StudioSetup> _log;
@@ -75,7 +77,8 @@ public sealed class StudioSetup : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stopping)
     {
-        if (OperatingSystem.IsWindows() && _options.AutoSetup)
+        if (InContainer) ChildProcesses.KillLeftovers("llama-server", "python");
+        if (_options.AutoSetup && (OperatingSystem.IsWindows() || InContainer))
             while (true)
             {
                 foreach (var (step, run) in _steps.Where(s => s.Step.State != SetupState.Done)) await TryAsync(step, run, stopping);
@@ -104,7 +107,7 @@ public sealed class StudioSetup : BackgroundService
     private async Task GetFfmpegAsync(SetupStep step, CancellationToken ct)
     {
         var path = Environment.GetEnvironmentVariable("PATH") ?? "";
-        if (_options.FfmpegPath != "ffmpeg" || path.Split(Path.PathSeparator).Any(folder => File.Exists(Path.Combine(folder, "ffmpeg.exe")))) return;
+        if (!OperatingSystem.IsWindows() || _options.FfmpegPath != "ffmpeg" || path.Split(Path.PathSeparator).Any(folder => File.Exists(Path.Combine(folder, "ffmpeg.exe")))) return;
         await _downloader.GetUnzippedAsync([Downloads.Ffmpeg], InFolder("ffmpeg"), Downloading(step, "ffmpeg"), ct);
         // For this app and all it starts: the chat's media tools and the voices use ffmpeg too.
         Environment.SetEnvironmentVariable("PATH", InFolder("ffmpeg", Path.GetFileNameWithoutExtension(Downloads.Ffmpeg), "bin") + Path.PathSeparator + path);
@@ -113,8 +116,8 @@ public sealed class StudioSetup : BackgroundService
     private async Task StartWriterAsync(SetupStep step, CancellationToken ct)
     {
         if (!_writer.Url.IsLoopback || await _writer.AnswersAsync(ct)) return;
-        var hasCard = _computer.Value.Card > 0;
-        await _downloader.GetUnzippedAsync(hasCard ? Downloads.LlamaCuda : Downloads.LlamaVulkan, InFolder("llama"), Downloading(step, "llama.cpp"), ct);
+        if (OperatingSystem.IsWindows())
+            await _downloader.GetUnzippedAsync(_computer.Value.Card > 0 ? Downloads.LlamaCuda : Downloads.LlamaVulkan, InFolder("llama"), Downloading(step, "llama.cpp"), ct);
 
         var (name, model, extra) = ("your model", _options.LlmFile, Array.Empty<string>());
         if (model == "")
@@ -125,7 +128,7 @@ public sealed class StudioSetup : BackgroundService
         }
         Show(step, SetupState.Working, $"Starting {name}");
         // One conversation at a time, and off the card after half a minute without work.
-        await _writer.StartAsync(InFolder("llama", "llama-server.exe"),
+        await _writer.StartAsync(Program("llama", "llama-server"),
             ["-m", model, "--host", "127.0.0.1", "--port", $"{_writer.Url.Port}", "-c", "32768", "-np", "1", "--sleep-idle-seconds", "30", .. extra], null, ct);
     }
 
@@ -141,14 +144,14 @@ public sealed class StudioSetup : BackgroundService
             ["PYTHONUTF8"] = "1", ["PYTHONUNBUFFERED"] = "1",
         };
         string[] arguments = [server, "--engine", engine, "--data", data, "--port", $"{_voices.Url.Port}"];
-        var interpreter = Path.Combine(python, "Scripts", "python.exe");
+        var interpreter = OperatingSystem.IsWindows() ? Path.Combine(python, "Scripts", "python.exe") : Path.Combine(python, "bin", "python");
 
         var version = engine + "\n" + await File.ReadAllTextAsync(requirements, ct);
         if (!Installed.Is(python, version))
         {
-            await _downloader.GetUnzippedAsync([Downloads.Uv], InFolder("uv"), Downloading(step, "uv"), ct);
-            await RunAsync("Installing Python", InFolder("uv", "uv.exe"), ["venv", "--clear", "--managed-python", "--python", "3.12", python]);
-            await RunAsync("Installing the voice packages", InFolder("uv", "uv.exe"), ["pip", "install", "--python", interpreter, "-r", requirements]);
+            if (OperatingSystem.IsWindows()) await _downloader.GetUnzippedAsync([Downloads.Uv], InFolder("uv"), Downloading(step, "uv"), ct);
+            await RunAsync("Installing Python", Program("uv", "uv"), ["venv", "--clear", "--managed-python", "--python", "3.12", python]);
+            await RunAsync("Installing the voice packages", Program("uv", "uv"), ["pip", "install", "--python", interpreter, "-r", requirements]);
             if (engine == "kokoro")
             {
                 await _downloader.GetAsync(Downloads.KokoroModel, Path.Combine(data, "kokoro.onnx"), Downloading(step, "Kokoro"), ct);
@@ -182,6 +185,9 @@ public sealed class StudioSetup : BackgroundService
         (step.State, step.Detail, step.Progress) = (state, detail, progress);
         Changed?.Invoke();
     }
+
+    /// <summary>A downloaded program on Windows. The container has it on the PATH.</summary>
+    private string Program(string folder, string name) => OperatingSystem.IsWindows() ? InFolder(folder, $"{name}.exe") : name;
 
     private string InFolder(params string[] names)
     {

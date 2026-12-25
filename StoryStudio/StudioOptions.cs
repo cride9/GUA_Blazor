@@ -5,7 +5,7 @@ namespace StoryStudio;
 /// <summary>Settings from the "StoryStudio" section of appsettings.json.</summary>
 public sealed class StudioOptions
 {
-    /// <summary>Windows: install and start whatever is missing when the app starts (see Setup/).</summary>
+    /// <summary>Windows and the container: install and start whatever is missing when the app starts (see Setup/).</summary>
     public bool AutoSetup { get; set; } = true;
 
     /// <summary>Where the models and programs go. Empty: %LOCALAPPDATA%\GUA.</summary>
