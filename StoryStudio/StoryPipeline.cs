@@ -3,12 +3,13 @@ using StoryStudio.Audio;
 using StoryStudio.Models;
 using StoryStudio.Rendering;
 using StoryStudio.Saga;
+using StoryStudio.Setup;
 using StoryStudio.Writing;
 
 namespace StoryStudio;
 
 /// <summary>Makes one video: write, record, mix, render. A story that failed carries on from the script it already has.</summary>
-public sealed class StoryPipeline(StoryStore store, StoryWriter writer, SeriesMemory memory, Chronicler chronicler, VoiceClient voices, SoundMixer mixer, VideoRenderer renderer, IOptions<StudioOptions> options)
+public sealed class StoryPipeline(StoryStore store, StoryWriter writer, SeriesMemory memory, Chronicler chronicler, VoiceClient voices, StudioSetup setup, SoundMixer mixer, VideoRenderer renderer, IOptions<StudioOptions> options)
 {
     public async Task MakeAsync(StoryRecord record, IProgress<double> progress, CancellationToken ct)
     {
@@ -16,6 +17,7 @@ public sealed class StoryPipeline(StoryStore store, StoryWriter writer, SeriesMe
         var episode = await WriteAsync(record, ct);
 
         Enter(record, StoryState.Recording);
+        await setup.FreeCardAsync(ct);
         var clips = await voices.RecordAsync(episode, Path.Combine(folder, "voice"), ct);
         var timeline = TimelineBuilder.Build(episode, clips, options.Value.MinSeconds);
         var sound = Path.Combine(folder, "sound.wav");

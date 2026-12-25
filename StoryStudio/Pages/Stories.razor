@@ -14,6 +14,8 @@
         <h1>Stories</h1>
     </header>
 
+    <SetupPanel />
+
     <form class="order" @onsubmit="Order">
         <input @bind="wish" @bind:event="oninput" placeholder="What should it be about? Leave empty for a surprise." aria-label="Story idea" />
         <button type="submit">@(continues ? "Make the next episode" : "Make a video")</button>

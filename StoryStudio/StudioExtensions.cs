@@ -7,6 +7,7 @@ using StoryStudio.Audio;
 using StoryStudio.Publishing;
 using StoryStudio.Rendering;
 using StoryStudio.Saga;
+using StoryStudio.Setup;
 using StoryStudio.Writing;
 
 namespace StoryStudio;
@@ -17,13 +18,14 @@ public static class StudioExtensions
     {
         services.Configure<StudioOptions>(configuration.GetSection("StoryStudio"));
         services.AddHttpClient();
-        // Local models take minutes for one answer, so these clients wait long.
-        services.AddSingleton(p => ActivatorUtilities.CreateInstance<LlmClient>(p, Client(p, TimeSpan.FromMinutes(15))));
-        services.AddSingleton(p => ActivatorUtilities.CreateInstance<VoiceClient>(p, Client(p, TimeSpan.FromMinutes(30))));
+        services.AddSingleton(p => ActivatorUtilities.CreateInstance<StudioSetup>(p, Client(p, Timeout.InfiniteTimeSpan)));
+        // A big model that does not fit on the card can take an hour for one answer, so these clients wait long.
+        services.AddSingleton(p => ActivatorUtilities.CreateInstance<LlmClient>(p, Client(p, TimeSpan.FromHours(3))));
+        services.AddSingleton(p => ActivatorUtilities.CreateInstance<VoiceClient>(p, Client(p, TimeSpan.FromHours(1))));
         services.AddSingleton(p => ActivatorUtilities.CreateInstance<InstagramPublisher>(p, Client(p, TimeSpan.FromMinutes(10))));
         services.AddSingleton<Ffmpeg>().AddSingleton<StudioAssets>().AddSingleton<SoundMixer>().AddSingleton<VideoRenderer>();
         services.AddSingleton<StoryWriter>().AddSingleton<SeriesMemory>().AddSingleton<Chronicler>().AddSingleton<StoryStore>().AddSingleton<StoryPipeline>().AddSingleton<StoryQueue>();
-        services.AddHostedService(p => p.GetRequiredService<StoryQueue>());
+        services.AddHostedService(p => p.GetRequiredService<StudioSetup>()).AddHostedService(p => p.GetRequiredService<StoryQueue>());
         return services;
     }
 

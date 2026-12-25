@@ -4,11 +4,12 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using StoryStudio.Models;
 using StoryStudio.Publishing;
+using StoryStudio.Setup;
 
 namespace StoryStudio;
 
 /// <summary>Works through the stories one at a time, and on its own orders the daily number of new ones.</summary>
-public sealed class StoryQueue(StoryStore store, StoryPipeline pipeline, InstagramPublisher instagram, IOptions<StudioOptions> options, ILogger<StoryQueue> log) : BackgroundService
+public sealed class StoryQueue(StoryStore store, StoryPipeline pipeline, StudioSetup setup, InstagramPublisher instagram, IOptions<StudioOptions> options, ILogger<StoryQueue> log) : BackgroundService
 {
     private readonly Channel<StoryRecord> _waiting = Channel.CreateUnbounded<StoryRecord>();
 
@@ -53,6 +54,7 @@ public sealed class StoryQueue(StoryStore store, StoryPipeline pipeline, Instagr
             try
             {
                 Report(0);
+                await setup.ReadyAsync(ct);
                 await pipeline.MakeAsync(record, new DirectProgress(Report), ct);
                 if (options.Value.AutoPublish && options.Value.Instagram.IsConfigured) await PublishAsync(record, ct);
             }

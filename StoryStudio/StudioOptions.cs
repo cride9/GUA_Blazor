@@ -5,10 +5,20 @@ namespace StoryStudio;
 /// <summary>Settings from the "StoryStudio" section of appsettings.json.</summary>
 public sealed class StudioOptions
 {
-    public string LlmUrl { get; set; } = "http://localhost:8080";
-    public string LlmModel { get; set; } = "local";
+    /// <summary>Windows: install and start whatever is missing when the app starts (see Setup/).</summary>
+    public bool AutoSetup { get; set; } = true;
+
+    /// <summary>Where the models and programs go. Empty: %LOCALAPPDATA%\GUA.</summary>
+    public string SetupFolder { get; set; } = "";
+
+    /// <summary>A .gguf file to use instead of the model the setup would pick.</summary>
+    public string LlmFile { get; set; } = "";
+
+    /// <summary>llama-server, or https://api.deepseek.com together with <see cref="LlmApiKey"/>.</summary>
+    public string LlmUrl { get; set; } = "http://127.0.0.1:8080";
+    public string LlmModel { get; set; } = "";
     public string LlmApiKey { get; set; } = "";
-    public string VoiceUrl { get; set; } = "http://localhost:8083";
+    public string VoiceUrl { get; set; } = "http://127.0.0.1:8083";
     public string FfmpegPath { get; set; } = "ffmpeg";
 
     /// <summary>Chrome or Edge. Empty: the usual install locations are searched.</summary>

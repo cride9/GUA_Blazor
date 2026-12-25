@@ -1,0 +1,35 @@
+@using StoryStudio.Setup
+@implements IDisposable
+@inject StudioSetup Setup
+
+@if (!Setup.IsReady)
+{
+    <section class="setup" aria-label="Setup">
+        <p>Getting everything ready. The first time this downloads up to 30 GB, and you can leave it alone: videos you order start when it is done.</p>
+        <ul>
+            @foreach (var step in Setup.Steps)
+            {
+                <li class="@step.State.ToString().ToLowerInvariant()">
+                    <strong>@step.Name</strong>
+                    <span>@(step.State switch { SetupState.Waiting => "Waiting", SetupState.Done => "Ready", SetupState.Failed => $"Failed. {step.Detail}", _ => step.Detail })</span>
+                    @if (step.Progress is { } progress)
+                    {
+                        <progress value="@progress.ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-label="@step.Name"></progress>
+                    }
+                </li>
+            }
+        </ul>
+        @if (Setup.Steps.Any(s => s.State == SetupState.Failed) && Setup.Steps.All(s => s.State != SetupState.Working))
+        {
+            <button @onclick="Setup.Retry">Try again</button>
+        }
+    </section>
+}
+
+@code {
+    protected override void OnInitialized() => Setup.Changed += Refresh;
+
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Setup.Changed -= Refresh;
+}

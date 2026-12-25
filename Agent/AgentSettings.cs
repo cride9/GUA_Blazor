@@ -9,7 +9,7 @@ public sealed record AgentSettings(string Endpoint, string ApiKey, string Model,
         Read("GUA_MODEL", "deepseek-chat"),
         int.TryParse(Environment.GetEnvironmentVariable("GUA_MAX_TOKENS"), out var tokens) ? tokens : 4096,
         Read("GUA_SUPPORTS_IMAGES", "false").Equals("true", StringComparison.OrdinalIgnoreCase),
-        int.TryParse(Environment.GetEnvironmentVariable("GUA_COMPACT_AT"), out var limit) ? limit : 30_000);
+        int.TryParse(Environment.GetEnvironmentVariable("GUA_COMPACT_AT"), out var limit) ? limit : 24_000);
 
     public bool IsQwen => Model.Contains("qwen", StringComparison.OrdinalIgnoreCase);
 

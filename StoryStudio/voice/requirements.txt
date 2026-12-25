@@ -1,3 +1,0 @@
-voxcpm
-soundfile
-stable-ts

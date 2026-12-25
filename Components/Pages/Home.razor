@@ -16,6 +16,8 @@
             <ModeToggle @bind-IsAgent="isAgent" />
         </header>
 
+        <div class="setup-place"><StoryStudio.Pages.SetupPanel /></div>
+
         <div class="messages-area" id="messagesArea">
             @if (messages.Count == 0)
             {

@@ -49,6 +49,9 @@ GUA is specifically tuned for high-parameter local models and state-of-the-art A
 
 ## 📦 Installation Guide
 
+**Windows**: open `GUA_Blazor.slnx` in Visual Studio 2026 and press F5. The chat and [Story Studio](StoryStudio/README.md#setup-on-windows) set themselves up, language model included, and `browser_use` drives the installed Edge.
+Only Whisper (3) and the chat's Kokoro voice (5) are still set up by hand. The rest of this guide is for other systems, or for running your own servers.
+
 ### 1. Playwright (Browser Automation)
 Used for the `browser_use` tool to navigate real websites.
 ```bash
